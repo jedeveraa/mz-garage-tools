@@ -820,8 +820,11 @@ input::placeholder{color:var(--ink-3);opacity:.6}
         '<p class="c-text">' + esc(String(c.text).replace(/\r\n?/g, '\n')) + '</p>' +
         (c.note ? '<p class="c-note">' + esc(c.note) + '</p>' : '') + '</div>';
     }).join('');
+    // Pickup items are handed over, so they can skip the label: "Mark shipped" sits next to "Make label".
+    var shipBtn = '<button class="tbtn ship" type="button" data-act="ship" data-key="' + esc(g.key) + '">Mark shipped</button>';
     var actions = state.view === 'new'
-      ? '<button class="tbtn primary" type="button" data-act="open" data-key="' + esc(g.key) + '">Make label</button>'
+      ? '<button class="tbtn primary" type="button" data-act="open" data-key="' + esc(g.key) + '">Make label</button>' +
+        (state.tab === 'pickup' ? shipBtn : '')
       : '<button class="tbtn" type="button" data-act="open" data-key="' + esc(g.key) + '">Print again</button>' +
         '<button class="tbtn ship" type="button" data-act="ship" data-key="' + esc(g.key) + '">Mark shipped</button>';
     return '<article class="card' + (packed ? ' is-packed' : '') + '" data-key="' + esc(g.key) + '">' +
@@ -1160,7 +1163,7 @@ input::placeholder{color:var(--ink-3);opacity:.6}
     $('s-kicker').textContent = tabById(cur.tab).sheet + (cur.view === 'packed' ? ' · Packed' : ' · To pack');
     $('s-title').textContent = g.name;
     $('s-print').textContent = cur.view === 'new' ? 'Share to printer' : 'Share to printer again';
-    $('s-ship').hidden = cur.view !== 'packed';
+    $('s-ship').hidden = !(cur.view === 'packed' || cur.tab === 'pickup');
     $('scrim').hidden = false; $('sheet').hidden = false;
     setBehind(true);
     document.body.style.overflow = 'hidden';
@@ -1330,7 +1333,8 @@ input::placeholder{color:var(--ink-3);opacity:.6}
     setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
   }
 
-  function shipCells(tab, cells, name) { mark(tab, cells, 'shipped', 'packed', name + ' marked shipped (blue).'); }
+  // from = 'packed' (green to blue), or 'new' for a pickup shipped without a label (white to blue).
+  function shipCells(tab, cells, name, from) { mark(tab, cells, 'shipped', from, name + ' marked shipped (blue).'); }
 
   // "Mark shipped" asks first: Proceed paints the cells blue, Cancel changes nothing.
   var confirmBox = $('confirm'), onProceed = null;
@@ -1343,7 +1347,8 @@ input::placeholder{color:var(--ink-3);opacity:.6}
     }
     $('c-title').textContent = name;
     $('c-text').textContent = (n > 1 ? n + ' requests (rows ' : '1 request (row ') + rows + ') in ' +
-      tabById(state.tab).sheet + ' will turn blue in the sheet.';
+      tabById(state.tab).sheet + ' will turn blue in the sheet.' +
+      (cells.some(function (c) { return c.status === 'new'; }) ? ' No label is made.' : '');
     onProceed = yes;
     confirmBox.showModal();
     $('c-proceed').focus();
@@ -1383,13 +1388,14 @@ input::placeholder{color:var(--ink-3);opacity:.6}
     else if (act === 'reload') { load(state.tab, true); }
     else if (act === 'open') { openSheet(key, b); }
     else if (act === 'ship' || act === 'unpack') {
-      var g = groupsFor(state.tab, 'packed').filter(function (x) { return x.key === key; })[0];
+      var from = act === 'ship' ? state.view : 'packed';
+      var g = groupsFor(state.tab, from).filter(function (x) { return x.key === key; })[0];
       if (g) {
         // the card leaves the list: keep keyboard focus on the page, on the next card
         var focusNext = function () { setTimeout(function () { var n = document.querySelector('#list [data-act]'); (n || $('list')).focus(); }, 0); };
         if (act === 'ship') {
           var tab = state.tab;
-          askShip(g.name, g.cells, function () { shipCells(tab, g.cells, g.name); focusNext(); });
+          askShip(g.name, g.cells, function () { shipCells(tab, g.cells, g.name, from); focusNext(); });
         } else {
           // Printed by mistake: back to To pack, and the cell goes back to no fill (white) in the sheet.
           mark(state.tab, g.cells, 'new', 'packed', g.name + ' moved back to To pack (white).');
@@ -1426,8 +1432,8 @@ input::placeholder{color:var(--ink-3);opacity:.6}
   $('s-print').addEventListener('click', doShare);
   $('s-download').addEventListener('click', doDownload);
   $('s-ship').addEventListener('click', function () {
-    var tab = cur.tab, cells = pickedCells(), name = cur.name;
-    askShip(name, cells, function () { closeSheet(); shipCells(tab, cells, name); });
+    var tab = cur.tab, cells = pickedCells(), name = cur.name, from = cur.view;
+    askShip(name, cells, function () { closeSheet(); shipCells(tab, cells, name, from); });
   });
   $('s-close').addEventListener('click', closeSheet);
   $('scrim').addEventListener('click', closeSheet);
