@@ -559,6 +559,70 @@ pre#out.empty::first-line{font-weight:400}
 .kbd{border:1px solid var(--rule-2);border-radius:3px;padding:2px 6px;background:var(--paper-2);color:var(--ink-2)}
 .slip-foot > .foot-row{padding-top:12px;border-top:1px solid var(--rule)}
 
+/* ---------- Update distribution file (after the slip is added) ---------- */
+/* same panel as the GCash logger. The left edge takes the mode color. */
+.dist{
+  padding:16px;border:1px solid var(--rule-2);border-left:5px solid var(--m);border-radius:var(--r);background:var(--paper);
+}
+.dist-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.dist h3{margin:0;font-family:var(--cond);font-weight:800;font-size:22px;line-height:1.1;text-transform:uppercase;color:var(--ink)}
+.pill{
+  font-family:var(--mono);font-size:var(--fs-cap);font-weight:600;letter-spacing:var(--ls-cap);text-transform:uppercase;
+  padding:3px 8px;border-radius:100px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent-ink);
+}
+.dist-hint{margin:0 0 6px;font-size:13px;color:var(--ink-3);line-height:1.5}
+.dline{border-top:1px solid var(--rule);padding:12px 0}
+.dline-h{display:flex;gap:8px 10px;align-items:baseline;flex-wrap:wrap;font-size:14px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.dline-n{margin:4px 0 0;font-size:13px;color:var(--ink-3);line-height:1.45}
+.badge{
+  flex:none;font-family:var(--mono);font-size:var(--fs-cap);font-weight:600;letter-spacing:var(--ls-cap);text-transform:uppercase;
+  padding:2px 7px;border-radius:var(--r);border:1px solid var(--rule-2);background:var(--paper-2);color:var(--ink-3);
+}
+.badge.perfect{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+.badge.check{color:var(--accent-ink);border-color:var(--accent);background:var(--accent-soft)}
+.drow{
+  display:grid;grid-template-columns:18px minmax(0,1fr);gap:3px 10px;align-items:start;
+  margin-top:8px;padding:9px 11px;border:1px solid var(--rule);border-radius:var(--r);background:var(--paper-2);cursor:pointer;
+  transition:border-color .14s ease,background .14s ease;
+}
+.drow:hover{border-color:var(--rule-2)}
+.drow.on{border-color:var(--good);background:var(--good-soft)}
+.drow.off{cursor:not-allowed;opacity:.62}
+.drow input{width:16px;height:16px;margin:2px 0 0;accent-color:var(--good);cursor:inherit}
+.drow-t{font-size:14px;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
+.drow-t b{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent-ink);margin-right:6px}
+.drow-t .hold{display:inline-block;white-space:nowrap;margin-left:6px;vertical-align:1px;color:var(--m-ink);border-color:var(--m);background:var(--m-soft)}
+.drow-m{grid-column:2;font-family:var(--mono);font-size:12px;line-height:1.55;color:var(--ink-2);overflow-wrap:anywhere}
+.drow-m .to{color:var(--good);font-weight:600}
+.drow-m .why{color:var(--accent-ink)}
+.dist details{border-top:1px solid var(--rule);padding:12px 0}
+.dist summary{cursor:pointer;font-family:var(--mono);font-size:var(--fs-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.dist summary:hover{color:var(--ink)}
+.dsearch{display:flex;gap:8px;margin-top:10px}
+.dsearch input{flex:1;min-width:0;font-size:var(--fs-meta);padding:10px 11px}
+.dgroup{margin:12px 0 0;font-size:13px;font-weight:600;color:var(--ink-2)}
+.dsum{
+  margin:4px 0 12px;padding:11px 12px;border-radius:var(--r);background:var(--paper-3);
+  font-family:var(--mono);font-size:13px;line-height:1.55;color:var(--ink);
+}
+.dsum b{color:var(--good);font-weight:600}
+.dist-btns{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.dist-btns .tbtn{min-height:44px}
+.dist .hint{margin:10px 0 0}
+.dist-done{
+  padding:12px 14px;border:1px solid var(--good);border-left-width:5px;border-radius:var(--r);background:var(--good-soft);
+  display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;line-height:1.45;color:var(--ink);
+}
+.dist-done b{color:var(--good)}
+.link-btn{
+  border:0;background:none;padding:2px 0;font:inherit;font-family:var(--mono);font-size:var(--fs-ui);font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+}
+.link-btn:disabled{opacity:.5;cursor:progress}
+/* a long panel would be cut off in the sticky column, so the column scrolls with the page while it is open */
+@media (min-width:980px){.slip-col.dist-open{position:static}}
+@media (prefers-reduced-motion: no-preference){.dist,.dist-done{animation:rise .28s cubic-bezier(.2,.8,.2,1) both}}
+
 /* ---------- Motion ---------- */
 @media (prefers-reduced-motion: no-preference){
   .panel{animation:rise .42s cubic-bezier(.2,.8,.2,1) both}
@@ -694,6 +758,37 @@ pre#out.empty::first-line{font-weight:400}
             <p class="sent-t" id="sent-t"></p>
           </div>
           <button class="tbtn primary" id="next" type="button">Next customer <span class="arrow" aria-hidden="true">&rarr;</span></button>
+        </div>
+        <!-- Update distribution file: opens after the slip is added (DistSync.gs) -->
+        <div class="dist" id="dist-box" hidden>
+          <div class="dist-head">
+            <h3>Update distribution file</h3>
+            <span class="pill" id="dist-test" hidden>Test copy</span>
+          </div>
+          <p class="dist-hint" id="dist-hint"></p>
+          <div id="dist-lines"></div>
+          <details id="dist-others" hidden>
+            <summary id="dist-others-sum"></summary>
+            <div id="dist-other-rows"></div>
+          </details>
+          <details id="dist-search">
+            <summary>Search another name</summary>
+            <div class="dsearch">
+              <input type="text" id="dist-query" placeholder="Name as typed in the distribution file" autocomplete="off" aria-label="Customer name">
+              <button class="tbtn" id="dist-search-btn" type="button">Search</button>
+            </div>
+            <div id="dist-search-rows"></div>
+          </details>
+          <div class="dsum" id="dist-sum" hidden></div>
+          <div class="dist-btns">
+            <button class="tbtn" id="dist-skip" type="button">Skip</button>
+            <button class="tbtn primary" id="dist-save" type="button" disabled>Save</button>
+          </div>
+          <p class="hint" id="dist-note" aria-live="polite"></p>
+        </div>
+        <div class="dist-done" id="dist-done" hidden>
+          <span id="dist-done-text"></span>
+          <button class="link-btn" id="dist-undo" type="button">Undo</button>
         </div>
         <p class="hint" id="send-hint" aria-live="polite"></p>
         <button class="tbtn big" id="copy" type="button">Copy for Excel</button>
@@ -2459,6 +2554,7 @@ pre#out.empty::first-line{font-weight:400}
         // the send button is gone now; hand focus to Next customer unless the user is typing somewhere
         var a = document.activeElement;
         if (!a || a === document.body || a === sendBtn) { $('next').focus({ preventScroll:true }); }
+        if (res.dist) { distStart(res, req, m); }
         return;
       } else {
         note(sendHint, (res && res.error) || 'The sheet did not accept it. Try again.', 'warn');
@@ -2472,6 +2568,253 @@ pre#out.empty::first-line{font-weight:400}
         : 'Could not reach the sheet. Check your connection and tap again; it will not add a second row.', 'warn');
       render();
     });
+  }
+
+  // ---- Update distribution file (DistSync.gs) ------------------------------
+  // After the slip is added: find the customer's rows in distribution_main, tick the perfect
+  // matches, then save MOD + SHIPMENT TAG TO SHIP. The server reads every ticked row again
+  // and works out what to write, so the preview here is only for looking.
+  // The rows also go on the slip cell as a "DIST:" note, for the labels page later.
+  var DIST_BADGE = { perfect:'Perfect', check:'Check', blocked:'Blocked', none:'Not found' };
+  var dist = { req:null, rows:{}, ticked:{}, undoId:'', busy:false, seq:0 };
+  var distBox = $('dist-box'), distDone = $('dist-done'), distSaveBtn = $('dist-save');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+
+  // "(2pcs)HW Supra" for each slip line. The note in brackets is left out, it is not in the file.
+  function distItems() {
+    var out = [];
+    state.items.forEach(function (it) {
+      if (!it.name.trim()) { return; }
+      var qty = Math.max(1, parseInt(it.qty, 10) || 1);
+      out.push('(' + qty + unitWord(qty, it.unit) + ')' + it.name.trim());
+    });
+    return out;
+  }
+
+  function distOpen(on) {
+    distBox.hidden = !on;
+    document.querySelector('.slip-col').classList.toggle('dist-open', on || !distDone.hidden);
+  }
+
+  function distStart(res, req, m) {
+    var name = state.values.name.trim();
+    dist.seq++;
+    dist.req = { mode:m.id, sheet:m.sheet, name:name, aka:state.values.aka.trim(), items:distItems(),
+                 link:{ tab:res.tab, row:res.row, text:req.slip } };
+    dist.rows = {}; dist.ticked = {}; dist.undoId = ''; dist.busy = true;
+    $('dist-lines').innerHTML = '';
+    $('dist-others').hidden = true; $('dist-others').open = false;
+    $('dist-search').open = false; $('dist-search-rows').innerHTML = '';
+    $('dist-query').value = name;
+    $('dist-test').hidden = true;
+    $('dist-hint').textContent = 'Looking for ' + name + ' in distribution_main...';
+    note($('dist-note'), '', '');
+    distDone.hidden = true;
+    distOpen(true);
+    distRender();
+    var seq = dist.seq;
+    post({ key:sync.key, action:'distMatch', step:'slip', name:name, aka:dist.req.aka, items:dist.req.items, mode:m.id }).then(function (r) {
+      if (seq !== dist.seq) { return; }
+      if (r && r.ok) { distShow(r); } else { distFail((r && r.error) || 'The match did not work.'); }
+    }, function () {
+      if (seq === dist.seq) { distFail('Could not reach the sheet.'); }
+    });
+  }
+
+  function distShow(res) {
+    dist.busy = false;
+    $('dist-test').hidden = !res.testFile;
+    var names = (res.customers || []).map(function (c) { return c.name + (c.level === 2 ? '' : ' (check)'); });
+    var aka = res.usedAka ? ' (found by the FB name)' : '';
+    $('dist-hint').textContent = names.length
+      ? 'Customer: ' + names.join(', ') + aka + '. Perfect matches are ticked. Check the rest before saving.'
+      : 'No open rows for "' + dist.req.name + '". Search the name as it is typed in the distribution file.';
+    if (!names.length) { $('dist-search').open = true; }
+
+    $('dist-lines').innerHTML = (res.lines || []).map(function (l, i) {
+      l.rows.forEach(function (v) { dist.rows[v.row] = v; if (v.ticked) { dist.ticked[v.row] = true; } });
+      return '<div class="dline">' +
+          '<div class="dline-h"><span>' + (i + 1) + '. ' + esc(l.text) + '</span><span class="badge ' + esc(l.status) + '">' + (DIST_BADGE[l.status] || esc(l.status)) + '</span></div>' +
+          (l.note ? '<p class="dline-n">' + esc(l.note) + '</p>' : '') +
+          l.rows.map(distRowHtml).join('') +
+        '</div>';
+    }).join('');
+
+    var others = res.others || [];
+    others.forEach(function (v) { dist.rows[v.row] = v; });
+    $('dist-others').hidden = !others.length;
+    $('dist-others-sum').textContent = 'Other open rows of this customer (' + others.length + ')';
+    $('dist-other-rows').innerHTML = others.map(distRowHtml).join('');
+
+    var warn = (res.warnings || []).join(' ');
+    note($('dist-note'), warn, warn ? 'warn' : '');
+    distRender();
+  }
+
+  function distFail(msg) {
+    dist.busy = false;
+    $('dist-hint').textContent = '';
+    note($('dist-note'), msg + ' The slip is in the sheet. Update the distribution file by hand.', 'warn');
+    distRender();
+  }
+
+  // One row of distribution_main. Blocked rows (not paid yet) can't be ticked.
+  function distRowHtml(v) {
+    var off = !!v.blocked;
+    var meta = [v.batch || 'no batch', 'seq ' + (v.seq === '' ? '-' : v.seq), 'qty ' + v.qty, v.total, 'inv ' + (v.invDate || '-')]
+      .map(esc).join(' · ');
+    var now = [v.pay || '(blank)', v.mod || 'no MOD', v.ship || 'no tag'].map(esc).join(' · ');
+    var why = v.blocked || v.warn;
+    return '<label class="drow' + (off ? ' off' : '') + '" data-row="' + v.row + '">' +
+        '<input type="checkbox" data-row="' + v.row + '"' + (off ? ' disabled' : '') + '>' +
+        '<span class="drow-t"><b>Row ' + v.row + '</b>' + esc(v.item) + (v.hold ? '<span class="badge hold">On hold</span>' : '') + '</span>' +
+        '<span class="drow-m">' + now + '<span class="to" data-to="' + v.row + '"></span>' +
+          (why ? ' <span class="why">' + esc(why) + '</span>' : '') + '<br>' + meta + '</span>' +
+      '</label>';
+  }
+
+  function distTicked() {
+    return Object.keys(dist.ticked).map(function (k) { return dist.rows[k]; }).filter(Boolean);
+  }
+
+  function distRender() {
+    [].forEach.call(distBox.querySelectorAll('input[type=checkbox][data-row]'), function (cb) {
+      var on = !!dist.ticked[cb.getAttribute('data-row')];
+      cb.checked = on;
+      cb.closest('.drow').classList.toggle('on', on);
+    });
+    [].forEach.call(distBox.querySelectorAll('[data-to]'), function (el) {
+      var v = dist.rows[el.getAttribute('data-to')];
+      var ch = v && dist.ticked[v.row] ? (v.changes || []) : [];
+      el.textContent = ch.length ? ' → ' + ch.map(function (c) { return c.to; }).join(' · ') : (v && dist.ticked[v.row] ? ' (no change)' : '');
+    });
+    var rows = distTicked(), n = rows.length;
+    var sum = $('dist-sum');
+    sum.hidden = !n;
+    if (n && dist.req) {
+      var mod = { cop:'LBC COP', d2d:'LBC D2D', renier:'RENIER', lalamove:'LALAMOVE', pickup:'PICK UP' }[dist.req.mode];
+      var holds = rows.filter(function (v) { return v.hold; }).length;
+      sum.innerHTML = 'Sets MOD <b>' + esc(mod) + '</b> and SHIPMENT TAG <b>TO SHIP</b> on ' + n + ' row' + (n === 1 ? '' : 's') + '.' +
+        (holds ? ' ' + holds + (holds === 1 ? ' row on hold goes' : ' rows on hold go') + ' HOLD → TO SHIP.' : '') +
+        ' Payment Status stays as is.';
+    }
+    distSaveBtn.textContent = dist.busy && dist.saving ? 'Saving...' : n ? 'Save to ' + n + ' row' + (n === 1 ? '' : 's') : 'Save';
+    distSaveBtn.disabled = dist.busy || !n;
+    // Skip while a save is on its way would hide a save that still lands, so wait for it.
+    $('dist-skip').disabled = !!dist.saving;
+  }
+
+  distBox.addEventListener('change', function (e) {
+    var cb = e.target;
+    if (!cb.matches || !cb.matches('input[type=checkbox][data-row]')) { return; }
+    var row = cb.getAttribute('data-row');
+    if (cb.checked) { dist.ticked[row] = true; } else { delete dist.ticked[row]; }
+    distRender();
+  });
+
+  function distSearchRun() {
+    var q = $('dist-query').value.trim();
+    if (!q || !dist.req) { return; }
+    var btn = $('dist-search-btn'), box = $('dist-search-rows');
+    btn.disabled = true;
+    box.innerHTML = '<p class="dline-n">Searching...</p>';
+    post({ key:sync.key, action:'distSearch', step:'slip', query:q, mode:dist.req.mode }).then(function (res) {
+      btn.disabled = false;
+      if (!res || !res.ok) { box.innerHTML = '<p class="dline-n">' + esc((res && res.error) || 'Search did not work.') + '</p>'; return; }
+      var groups = res.groups || [];
+      if (!groups.length) { box.innerHTML = '<p class="dline-n">No open rows for "' + esc(q) + '".</p>'; return; }
+      box.innerHTML = groups.map(function (g) {
+        g.rows.forEach(function (v) { dist.rows[v.row] = v; });
+        return '<p class="dgroup">' + esc(g.name) + ' (' + g.rows.length + ')</p>' + g.rows.map(distRowHtml).join('');
+      }).join('') + (res.more ? '<p class="dline-n">More rows than shown. Type more of the name.</p>' : '');
+      distRender();
+    }, function () {
+      btn.disabled = false;
+      box.innerHTML = '<p class="dline-n">Could not reach the sheet.</p>';
+    });
+  }
+  $('dist-search-btn').addEventListener('click', distSearchRun);
+  $('dist-query').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); distSearchRun(); } });
+
+  distSaveBtn.addEventListener('click', function () {
+    var rows = distTicked();
+    if (!rows.length || dist.busy || !dist.req) { return; }
+    dist.busy = true; dist.saving = true;
+    distRender();
+    note($('dist-note'), '', '');
+    var seq = dist.seq;
+    post({ key:sync.key, action:'distSave', step:'slip', mode:dist.req.mode, link:dist.req.link,
+           rows:rows.map(function (v) { return { row:v.row, fp:v.fp }; }) }).then(function (res) {
+      if (seq !== dist.seq) { return; }
+      dist.busy = false; dist.saving = false;
+      distSaved(res || { ok:false, error:'No answer.' });
+    }, function () {
+      if (seq !== dist.seq) { return; }
+      dist.busy = false; dist.saving = false;
+      distRender();
+      note($('dist-note'), 'Could not reach the sheet. Check the distribution file before you save again.', 'warn');
+    });
+  });
+
+  function distSaved(res) {
+    var skipped = (res.skipped || []).map(function (s) { return 'row ' + s.row + ': ' + s.reason; }).join('; ');
+    if (!res.ok || (!res.saved && skipped)) {
+      distRender();
+      note($('dist-note'), (res.ok ? 'Nothing saved.' : (res.error || 'Not saved.')) + (skipped ? ' (' + skipped + ')' : ''), 'warn');
+      return;
+    }
+    dist.undoId = res.undoId || '';
+    distDone.hidden = false;
+    distOpen(false);
+    $('dist-undo').hidden = !dist.undoId;
+    var n = res.saved;
+    var link = res.linked === false ? ' ' + (res.linkError || 'The DIST: note was not added.') : '';
+    $('dist-done-text').innerHTML = res.cells
+      ? '<b>Updated ' + n + ' row' + (n === 1 ? '' : 's') + '</b> in distribution_main.' +
+        (skipped ? ' Skipped ' + esc(skipped) + '.' : '') + esc(link)
+      : 'Nothing changed. The rows already had these tags.' + (skipped ? ' Skipped ' + esc(skipped) + '.' : '');
+  }
+
+  $('dist-undo').addEventListener('click', function () {
+    if (!dist.undoId) { return; }
+    var btn = $('dist-undo'), text = $('dist-done-text');
+    btn.disabled = true;
+    post({ key:sync.key, action:'distUndo', step:'slip', undoId:dist.undoId }).then(function (res) {
+      btn.disabled = false;
+      if (!res || !res.ok) { text.textContent = (res && res.error) || 'Undo did not work.'; return; }
+      dist.undoId = '';
+      btn.hidden = true;
+      var kept = res.kept ? ' ' + res.kept + ' cell' + (res.kept === 1 ? ' was' : 's were') + ' edited after the save, so left as is.' : '';
+      text.textContent = res.none ? res.note : 'Undone. ' + res.restored + ' cell' + (res.restored === 1 ? '' : 's') + ' put back.' + kept;
+      // Open the panel again, same ticks, so it can be fixed and saved again.
+      distOpen(true);
+      note($('dist-note'), '', '');
+      distRender();
+    }, function () {
+      btn.disabled = false;
+      text.textContent = 'Could not reach the sheet. Try Undo again.';
+    });
+  });
+
+  $('dist-skip').addEventListener('click', function () {
+    dist.seq++;
+    dist.busy = false;
+    distDone.hidden = false;
+    $('dist-undo').hidden = true;
+    $('dist-done-text').textContent = 'Distribution file not updated.';
+    distOpen(false);
+  });
+
+  function distReset() {
+    dist.seq++;
+    dist.req = null; dist.rows = {}; dist.ticked = {}; dist.undoId = ''; dist.busy = false; dist.saving = false;
+    distDone.hidden = true;
+    distOpen(false);
   }
 
   function openSettings() {
@@ -2873,6 +3216,7 @@ pre#out.empty::first-line{font-weight:400}
     today = isoDate(new Date()); shipDate.value = today;
     orderEl.value = ''; orderNote(ORDER_HINT, '');
     note(sendHint, '', '');
+    distReset();
     renderFields(); renderRows(); render();
   }
   $('reset').addEventListener('click', clearForm);
