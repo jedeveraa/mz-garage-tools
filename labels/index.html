@@ -1650,7 +1650,8 @@ input::placeholder{color:var(--ink-3);opacity:.6}
     dist.undoId = res.undoId || '';
     var n = res.saved;
     $('d-done-text').innerHTML = res.cells
-      ? '<b>Updated ' + n + ' row' + (n === 1 ? '' : 's') + '</b> in distribution_main: PAID + SHIPPED.' + (skipped ? ' Skipped ' + esc(skipped) + '.' : '')
+      ? '<b>Updated ' + n + ' row' + (n === 1 ? '' : 's') + '</b> in distribution_main: PAID + SHIPPED.' + (skipped ? ' Skipped ' + esc(skipped) + '.' : '') +
+        (dist.after ? ' Undo also turns the cell back from blue.' : '')
       : 'Nothing changed. The rows already had these tags.' + (skipped ? ' Skipped ' + esc(skipped) + '.' : '');
     $('d-undo').hidden = !dist.undoId;
     $('d-undo').disabled = false;
@@ -1661,6 +1662,17 @@ input::placeholder{color:var(--ink-3);opacity:.6}
 
   $('d-undo').addEventListener('click', function () {
     if (!dist.undoId) { return; }
+    // Undo = undo the whole Mark shipped: the cell goes back to green (or white) and the script
+    // puts back the tags saved for it, same as the toast's Undo.
+    var a = dist.after;
+    if (a) {
+      dist.after = null;
+      dist.seq++;
+      if (distDlg.open) { distDlg.close(); }
+      a.undo();
+      return;
+    }
+    // No Mark shipped to undo (should not happen): put back only the tags.
     var btn = $('d-undo'), seq = dist.seq;
     btn.disabled = true;
     post({ action:'distUndo', step:'ship', undoId:dist.undoId }).then(function (res) {
