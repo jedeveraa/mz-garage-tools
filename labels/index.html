@@ -389,6 +389,71 @@ input::placeholder{color:var(--ink-3);opacity:.6}
   .sheet::before{margin:0 -24px}
 }
 
+/* ---------- Update distribution file (after Mark shipped) ---------- */
+/* same panel as the slip builder and the GCash logger, in a window that fits a phone */
+.dist{
+  width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:var(--r);
+  background:var(--paper);color:var(--ink);box-shadow:var(--pop);overflow:auto;overscroll-behavior:contain;
+}
+.dist::backdrop{background:rgba(10,17,48,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.dist[open]{animation:pop-c .2s cubic-bezier(.2,.8,.2,1) both}
+.d-head{
+  position:sticky;top:0;z-index:1;display:flex;align-items:flex-start;gap:10px;padding:14px 16px 12px;
+  background:var(--paper);border-top:4px solid var(--ship);border-bottom:1px solid var(--rule);
+}
+.d-head > div{min-width:0;flex:1}
+.d-head h2{margin:0;font-family:var(--cond);font-weight:800;font-size:22px;line-height:1.1;text-transform:uppercase}
+.d-head p{margin:3px 0 0;font-size:14px;font-weight:600;color:var(--ink-2);overflow-wrap:anywhere}
+.d-body{padding:4px 16px 0}
+.pill{
+  display:inline-block;margin-left:6px;vertical-align:3px;
+  font-family:var(--mono);font-size:var(--fs-cap);font-weight:600;letter-spacing:var(--ls-cap);text-transform:uppercase;
+  padding:2px 8px;border-radius:100px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent-ink);
+}
+.d-hint{margin:10px 0 4px;font-size:13px;color:var(--ink-3);line-height:1.5}
+.dcell{margin-top:10px;font-family:var(--mono);font-size:var(--fs-cap);font-weight:600;letter-spacing:var(--ls-cap);text-transform:uppercase;color:var(--ink-3)}
+.dline{border-top:1px solid var(--rule);padding:12px 0}
+.dline-h{display:flex;gap:8px 10px;align-items:baseline;flex-wrap:wrap;font-size:14px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.dline-n{margin:4px 0 0;font-size:13px;color:var(--ink-3);line-height:1.45}
+.badge{
+  flex:none;font-family:var(--mono);font-size:var(--fs-cap);font-weight:600;letter-spacing:var(--ls-cap);text-transform:uppercase;
+  padding:2px 7px;border-radius:var(--r);border:1px solid var(--rule-2);background:var(--paper-2);color:var(--ink-3);
+}
+.badge.perfect{color:var(--good);border-color:var(--good);background:var(--good-soft)}
+.badge.check{color:var(--accent-ink);border-color:var(--accent);background:var(--accent-soft)}
+.drow{
+  display:grid;grid-template-columns:20px minmax(0,1fr);gap:3px 10px;align-items:start;
+  margin-top:8px;padding:10px 11px;border:1px solid var(--rule);border-radius:var(--r);background:var(--paper-2);cursor:pointer;
+}
+.drow.on{border-color:var(--good);background:var(--good-soft)}
+.drow.off{cursor:not-allowed;opacity:.62}
+.drow input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--good);cursor:inherit}
+.drow-t{font-size:14px;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
+.drow-t b{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent-ink);margin-right:6px}
+.drow-m{grid-column:2;font-family:var(--mono);font-size:12px;line-height:1.55;color:var(--ink-2);overflow-wrap:anywhere}
+.drow-m .to{color:var(--good);font-weight:600}
+.drow-m .why{color:var(--accent-ink)}
+.dist details{border-top:1px solid var(--rule);padding:12px 0}
+.dist summary{cursor:pointer;min-height:24px;font-family:var(--mono);font-size:var(--fs-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.dsearch{display:flex;gap:8px;margin-top:10px}
+.dsearch input{flex:1;min-width:0}
+.dgroup{margin:12px 0 0;font-size:13px;font-weight:600;color:var(--ink-2)}
+.dsum{
+  margin:4px 0 0;padding:11px 12px;border-radius:var(--r);background:var(--paper-3);
+  font-family:var(--mono);font-size:13px;line-height:1.55;color:var(--ink);
+}
+.dsum b{color:var(--good);font-weight:600}
+/* the buttons stay at the bottom of the window while the rows scroll */
+.d-foot{position:sticky;bottom:0;display:grid;gap:8px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--rule)}
+.d-btns{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.d-btns .tbtn{min-height:48px}
+.d-done{
+  margin:12px 0 0;padding:12px 14px;border:1px solid var(--good);border-radius:var(--r);background:var(--good-soft);
+  font-size:14px;line-height:1.45;color:var(--ink);
+}
+.d-done b{color:var(--good)}
+.d-done .tbtn{margin-top:10px}
+
 /* ---------- Toast ---------- */
 .toast{
   position:fixed;z-index:30;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);
@@ -543,6 +608,48 @@ input::placeholder{color:var(--ink-3);opacity:.6}
     <div class="c-btns">
       <button class="tbtn" id="c-cancel" type="button">Cancel</button>
       <button class="tbtn ship-go" id="c-proceed" type="button">Proceed</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Update distribution file: opens after Mark shipped (DistSync.gs) -->
+<dialog class="dist" id="dist" aria-labelledby="d-title">
+  <header class="d-head">
+    <div>
+      <h2 id="d-title">Update distribution file<span class="pill" id="d-test" hidden>Test copy</span></h2>
+      <p id="d-name" translate="no"></p>
+    </div>
+    <button class="tbtn icon" id="d-close" type="button" aria-label="Close">&#10005;</button>
+  </header>
+  <div class="d-body">
+    <p class="d-hint" id="d-hint"></p>
+    <div id="d-lines" translate="no"></div>
+    <details id="d-others" hidden>
+      <summary id="d-others-sum"></summary>
+      <div id="d-other-rows" translate="no"></div>
+    </details>
+    <details id="d-search">
+      <summary>Search another name</summary>
+      <div class="dsearch">
+        <input type="search" id="d-query" placeholder="Name as typed in the distribution file" autocomplete="off" spellcheck="false" aria-label="Customer name">
+        <button class="tbtn" id="d-search-btn" type="button">Search</button>
+      </div>
+      <div id="d-search-rows" translate="no"></div>
+    </details>
+    <div class="d-done" id="d-done" hidden>
+      <span id="d-done-text"></span>
+      <div class="d-btns">
+        <button class="tbtn" id="d-undo" type="button">Undo</button>
+        <button class="tbtn primary" id="d-ok" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+  <div class="d-foot" id="d-foot">
+    <div class="dsum" id="d-sum" hidden></div>
+    <p class="hint" id="d-note" aria-live="polite"></p>
+    <div class="d-btns">
+      <button class="tbtn" id="d-skip" type="button">Skip</button>
+      <button class="tbtn ship-go" id="d-save" type="button" disabled>Save</button>
     </div>
   </div>
 </dialog>
@@ -899,9 +1006,14 @@ input::placeholder{color:var(--ink-3);opacity:.6}
         load(tab, true);
         return;
       }
-      if (okMsg) {
-        toast(okMsg, 'good', function () { mark(tab, cells, from, status, 'Undone. Back to ' + (from === 'new' ? 'To pack.' : 'Packed.')); });
-      }
+      // Un-shipped: the script also put back the distribution tags saved for these cells.
+      var du = res.distUndo;
+      var extra = du && du.restored ? ' Distribution file put back too (' + du.restored + ' cell' + (du.restored === 1 ? '' : 's') + ').' : '';
+      var undo = function () { mark(tab, cells, from, status, 'Undone. Back to ' + (from === 'new' ? 'To pack.' : 'Packed.')); };
+      // Shipped: the script has DistSync, so ask which distribution rows to mark PAID + SHIPPED.
+      // The window would cover the toast, so the toast (with its Undo) shows when the window closes.
+      if (status === 'shipped' && res.dist) { distStart(tab, cells, okMsg ? { msg:okMsg, undo:undo } : null); return; }
+      if (okMsg) { toast(okMsg + extra, 'good', undo); }
     }).catch(function (err) {
       setLocal(tab, cells, from);
       bumpPacked(-bump);
@@ -1359,6 +1471,230 @@ input::placeholder{color:var(--ink-3);opacity:.6}
   confirmBox.addEventListener('close', function () { onProceed = null; });
   // tap outside the box = Cancel
   confirmBox.addEventListener('click', function (e) { if (e.target === confirmBox) { closeConfirm(); } });
+
+  // ---------- Update distribution file (DistSync.gs) ----------
+  // After Mark shipped: find the rows of each request in distribution_main (from the DIST: note
+  // the slip builder left on the cell, else from the cell text), tick the perfect matches,
+  // then save Payment Status PAID + SHIPMENT TAG SHIPPED. The script reads every ticked row
+  // again and works out what to write, so the preview here is only for looking.
+  var DIST_BADGE = { perfect:'Perfect', check:'Check', blocked:'Blocked', none:'Not found' };
+  var distDlg = $('dist');
+  var dist = { seq:0 };
+
+  function dNote(msg, kind) { note($('d-note'), msg, kind); }
+
+  function distStart(tab, cells, after) {
+    var t = tabById(tab);
+    dist = { seq:dist.seq + 1, tab:tab, sheet:t.sheet, cells:cells.slice(), rows:{}, ticked:{}, undoId:'', busy:true, saving:false, after:after };
+    var names = [];
+    cells.forEach(function (c) { var n = customerName(c.text); if (names.indexOf(n) < 0) { names.push(n); } });
+    distDlg.setAttribute('data-mode', t.mode);
+    $('d-name').textContent = names.join(' + ') + ' · ' + t.sheet;
+    $('d-test').hidden = true;
+    $('d-hint').textContent = 'Looking in distribution_main…';
+    $('d-lines').innerHTML = '';
+    $('d-others').hidden = true; $('d-others').open = false;
+    $('d-search').open = false; $('d-search-rows').innerHTML = '';
+    $('d-query').value = names[0] || '';
+    $('d-done').hidden = true; $('d-foot').hidden = false;
+    dNote('', '');
+    distRender();
+    if (!distDlg.open) { distDlg.showModal(); }
+    var seq = dist.seq;
+    postRetry({ action:'distMatch', step:'ship', tab:t.sheet,
+                cells:cells.map(function (c) { return { row:c.row, col:c.col, text:c.text, name:customerName(c.text) }; }) }, 2)
+      .then(function (res) {
+        if (seq !== dist.seq) { return; }
+        if (res && res.ok) { distShow(res); } else { distFail((res && res.error) || 'The match did not work.'); }
+      }, function () { if (seq === dist.seq) { distFail('Could not reach the sheet.'); } });
+  }
+
+  function distShow(res) {
+    dist.busy = false;
+    var many = (res.cells || []).length > 1, found = [], html = '', others = [], seen = {};
+    (res.cells || []).forEach(function (cell) {
+      if (many) { html += '<p class="dcell">Row ' + cell.row + (cell.source === 'note' ? ' · from the slip builder note' : cell.source ? ' · from the cell text' : '') + '</p>'; }
+      if (cell.error) { html += '<div class="dline"><p class="dline-n">' + esc(cell.error) + '</p></div>'; return; }
+      var m = cell.match;
+      $('d-test').hidden = !m.testFile && !res.testFile;
+      (m.customers || []).forEach(function (c) { var n = c.name + (c.level === 2 ? '' : ' (check)'); if (found.indexOf(n) < 0) { found.push(n); } });
+      html += (m.lines || []).map(function (l, i) {
+        l.rows.forEach(function (v) { dist.rows[v.row] = v; seen[v.row] = true; if (v.ticked) { dist.ticked[v.row] = true; } });
+        return '<div class="dline">' +
+          '<div class="dline-h"><span>' + (i + 1) + '. ' + esc(l.text) + '</span><span class="badge ' + esc(l.status) + '">' + (DIST_BADGE[l.status] || esc(l.status)) + '</span></div>' +
+          (l.note ? '<p class="dline-n">' + esc(l.note) + '</p>' : '') + l.rows.map(distRowHtml).join('') + '</div>';
+      }).join('');
+      (m.others || []).forEach(function (v) { if (!seen[v.row]) { seen[v.row] = true; dist.rows[v.row] = v; others.push(v); } });
+    });
+    if (res.testFile) { $('d-test').hidden = false; }
+    var fromNote = (res.cells || []).some(function (c) { return c.source === 'note'; });
+    $('d-hint').textContent = found.length
+      ? 'Customer: ' + found.join(', ') + '.' + (fromNote ? ' Rows come from the slip builder.' : '') + ' Perfect matches are ticked. Check the rest before saving.'
+      : 'No TO SHIP rows found. Search the name as it is typed in the distribution file.';
+    if (!found.length && !fromNote) { $('d-search').open = true; }
+    $('d-lines').innerHTML = html;
+    $('d-others').hidden = !others.length;
+    $('d-others-sum').textContent = 'Other TO SHIP rows of this customer (' + others.length + ')';
+    $('d-other-rows').innerHTML = others.map(distRowHtml).join('');
+    distRender();
+  }
+
+  function distFail(msg) {
+    dist.busy = false;
+    $('d-hint').textContent = '';
+    dNote(msg + ' The cell is blue already. Update the distribution file by hand.', 'warn');
+    distRender();
+  }
+
+  function distRowHtml(v) {
+    var off = !!v.blocked;
+    var meta = [v.batch || 'no batch', 'seq ' + (v.seq === '' ? '-' : v.seq), 'qty ' + v.qty, v.total, 'inv ' + (v.invDate || '-')].map(esc).join(' · ');
+    var now = [v.pay || '(blank)', v.mod || 'no MOD', v.ship || 'no tag'].map(esc).join(' · ');
+    var why = v.blocked || v.warn;
+    return '<label class="drow' + (off ? ' off' : '') + '">' +
+        '<input type="checkbox" data-row="' + v.row + '"' + (off ? ' disabled' : '') + '>' +
+        '<span class="drow-t"><b>Row ' + v.row + '</b>' + esc(v.item) + '</span>' +
+        '<span class="drow-m">' + now + '<span class="to" data-to="' + v.row + '"></span>' +
+          (why ? ' <span class="why">' + esc(why) + '</span>' : '') + '<br>' + meta + '</span>' +
+      '</label>';
+  }
+
+  function distTicked() { return Object.keys(dist.ticked || {}).map(function (k) { return dist.rows[k]; }).filter(Boolean); }
+
+  function distRender() {
+    [].forEach.call(distDlg.querySelectorAll('input[type=checkbox][data-row]'), function (cb) {
+      var on = !!dist.ticked[cb.getAttribute('data-row')];
+      cb.checked = on;
+      cb.closest('.drow').classList.toggle('on', on);
+    });
+    [].forEach.call(distDlg.querySelectorAll('[data-to]'), function (el) {
+      var v = dist.rows[el.getAttribute('data-to')], on = v && dist.ticked[v.row];
+      var ch = on ? (v.changes || []) : [];
+      el.textContent = ch.length ? ' → ' + ch.map(function (c) { return c.to; }).join(' · ') : (on ? ' (no change)' : '');
+    });
+    var rows = distTicked(), n = rows.length, sum = $('d-sum');
+    sum.hidden = !n;
+    if (n) {
+      var mods = rows.filter(function (v) { return (v.changes || []).some(function (c) { return c.key === 'mod'; }); }).length;
+      sum.innerHTML = 'Sets Payment Status <b>PAID</b> and SHIPMENT TAG <b>SHIPPED</b> on ' + n + ' row' + (n === 1 ? '' : 's') + '.' +
+        (mods ? ' MOD filled on ' + mods + ' row' + (mods === 1 ? '' : 's') + ' that had none.' : '');
+    }
+    $('d-save').textContent = dist.saving ? 'Saving…' : n ? 'Save to ' + n + ' row' + (n === 1 ? '' : 's') : 'Save';
+    $('d-save').disabled = !!dist.busy || !n;
+    $('d-skip').disabled = !!dist.saving;
+    $('d-close').disabled = !!dist.saving;
+  }
+
+  distDlg.addEventListener('change', function (e) {
+    var cb = e.target;
+    if (!cb.matches || !cb.matches('input[type=checkbox][data-row]')) { return; }
+    var row = cb.getAttribute('data-row');
+    if (cb.checked) { dist.ticked[row] = true; } else { delete dist.ticked[row]; }
+    distRender();
+  });
+
+  function distSearchRun() {
+    var q = $('d-query').value.trim();
+    if (!q || !dist.sheet) { return; }
+    var btn = $('d-search-btn'), box = $('d-search-rows');
+    btn.disabled = true;
+    box.innerHTML = '<p class="dline-n">Searching…</p>';
+    post({ action:'distSearch', step:'ship', tab:dist.sheet, query:q,
+           cells:dist.cells.map(function (c) { return { row:c.row, col:c.col, text:c.text }; }) }).then(function (res) {
+      btn.disabled = false;
+      if (!res || !res.ok) { box.innerHTML = '<p class="dline-n">' + esc((res && res.error) || 'Search did not work.') + '</p>'; return; }
+      var groups = res.groups || [];
+      if (!groups.length) { box.innerHTML = '<p class="dline-n">No TO SHIP rows for "' + esc(q) + '".</p>'; return; }
+      box.innerHTML = groups.map(function (g) {
+        g.rows.forEach(function (v) { dist.rows[v.row] = v; });
+        return '<p class="dgroup">' + esc(g.name) + ' (' + g.rows.length + ')</p>' + g.rows.map(distRowHtml).join('');
+      }).join('') + (res.more ? '<p class="dline-n">More rows than shown. Type more of the name.</p>' : '');
+      distRender();
+    }, function () {
+      btn.disabled = false;
+      box.innerHTML = '<p class="dline-n">Could not reach the sheet.</p>';
+    });
+  }
+  $('d-search-btn').addEventListener('click', distSearchRun);
+  $('d-query').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); distSearchRun(); } });
+
+  $('d-save').addEventListener('click', function () {
+    var rows = distTicked();
+    if (!rows.length || dist.busy) { return; }
+    dist.busy = true; dist.saving = true;
+    dNote('', '');
+    distRender();
+    var seq = dist.seq;
+    // No automatic retry: a save that landed but lost its answer would show as "not open" the second time.
+    post({ action:'distSave', step:'ship', tab:dist.sheet,
+           cells:dist.cells.map(function (c) { return { row:c.row, col:c.col, text:c.text }; }),
+           rows:rows.map(function (v) { return { row:v.row, fp:v.fp }; }) }).then(function (res) {
+      if (seq !== dist.seq) { return; }
+      dist.busy = false; dist.saving = false;
+      distSaved(res || { ok:false, error:'No answer.' });
+    }, function () {
+      if (seq !== dist.seq) { return; }
+      dist.busy = false; dist.saving = false;
+      distRender();
+      dNote('Could not reach the sheet. Check the distribution file before you save again.', 'warn');
+    });
+  });
+
+  function distSaved(res) {
+    var skipped = (res.skipped || []).map(function (s) { return 'row ' + s.row + ': ' + s.reason; }).join('; ');
+    if (!res.ok || (!res.saved && skipped)) {
+      distRender();
+      dNote((res.ok ? 'Nothing saved.' : (res.error || 'Not saved.')) + (skipped ? ' (' + skipped + ')' : ''), 'warn');
+      return;
+    }
+    dist.undoId = res.undoId || '';
+    var n = res.saved;
+    $('d-done-text').innerHTML = res.cells
+      ? '<b>Updated ' + n + ' row' + (n === 1 ? '' : 's') + '</b> in distribution_main: PAID + SHIPPED.' + (skipped ? ' Skipped ' + esc(skipped) + '.' : '')
+      : 'Nothing changed. The rows already had these tags.' + (skipped ? ' Skipped ' + esc(skipped) + '.' : '');
+    $('d-undo').hidden = !dist.undoId;
+    $('d-undo').disabled = false;
+    $('d-done').hidden = false;
+    $('d-foot').hidden = true;
+    $('d-ok').focus();
+  }
+
+  $('d-undo').addEventListener('click', function () {
+    if (!dist.undoId) { return; }
+    var btn = $('d-undo'), seq = dist.seq;
+    btn.disabled = true;
+    post({ action:'distUndo', step:'ship', undoId:dist.undoId }).then(function (res) {
+      if (seq !== dist.seq) { return; }
+      btn.disabled = false;
+      if (!res || !res.ok) { $('d-done-text').textContent = (res && res.error) || 'Undo did not work.'; return; }
+      dist.undoId = '';
+      var kept = res.kept ? ' ' + res.kept + ' cell' + (res.kept === 1 ? ' was' : 's were') + ' edited after the save, so left as is.' : '';
+      // Back to the rows, same ticks, so it can be fixed and saved again. The cell stays blue.
+      $('d-done').hidden = true; $('d-foot').hidden = false;
+      dNote(res.none ? res.note : 'Undone. ' + res.restored + ' cell' + (res.restored === 1 ? '' : 's') + ' put back.' + kept, 'good');
+      distRender();
+    }, function () {
+      btn.disabled = false;
+      $('d-done-text').textContent = 'Could not reach the sheet. Try Undo again.';
+    });
+  });
+
+  function distClose() {
+    if (dist.saving) { return; }
+    var saved = !$('d-done').hidden && !!dist.undoId;
+    dist.seq++;
+    if (distDlg.open) { distDlg.close(); }
+    // The Mark shipped toast. Its Undo turns the cell green again and also puts back the tags saved here.
+    var a = dist.after;
+    dist.after = null;
+    var tail = saved ? ' Distribution file updated.' : ' Distribution file not updated.';
+    if (a) { toast(a.msg + tail, 'good', a.undo); } else { toast(tail.trim(), saved ? 'good' : ''); }
+  }
+  $('d-skip').addEventListener('click', distClose);
+  $('d-close').addEventListener('click', distClose);
+  $('d-ok').addEventListener('click', distClose);
+  // Escape = Skip, except while a save is on its way.
+  distDlg.addEventListener('cancel', function (e) { e.preventDefault(); distClose(); });
 
   // ---------- Events ----------
   $('tabs').addEventListener('click', function (e) {
