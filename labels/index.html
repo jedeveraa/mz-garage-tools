@@ -59,6 +59,7 @@
   --r:3px;
   --fs-cap:11px; --fs-ui:12px; --fs-code:13px; --fs-meta:14px; --fs-body:15px;
   --ls-cap:.1em;
+  --seg:#A99BFF; --seg-ink:#5B45D6;   /* violet from the logo ribbon: "this value differs" (same as the slip builder and GCash logger) */
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
@@ -67,7 +68,7 @@
     --paper:#0A1130; --paper-2:#101838; --paper-3:#182248;
     --ink:#EEF2FF; --ink-2:#9AA6CE; --ink-3:#8190C0;
     --rule:#233060; --rule-2:#35457E;
-    --accent:#FF9A16; --accent-ink:#FF9A16; --accent-soft:#312A33;
+    --accent:#FF9A16; --accent-ink:#FF9A16; --accent-soft:#312A33; --seg-ink:#A99BFF;
     --good:#3FDCA0; --good-soft:#0F2A2A; --bad:#FF7A6E;
     --ship:#8AAEFF; --ship-soft:#14265A;
     --packed-soft:#12291F; --packed-line:#2E6146;
@@ -83,7 +84,7 @@
   --paper:#0A1130; --paper-2:#101838; --paper-3:#182248;
   --ink:#EEF2FF; --ink-2:#9AA6CE; --ink-3:#8190C0;
   --rule:#233060; --rule-2:#35457E;
-  --accent:#FF9A16; --accent-ink:#FF9A16; --accent-soft:#312A33;
+  --accent:#FF9A16; --accent-ink:#FF9A16; --accent-soft:#312A33; --seg-ink:#A99BFF;
   --good:#3FDCA0; --good-soft:#0F2A2A; --bad:#FF7A6E;
   --ship:#8AAEFF; --ship-soft:#14265A;
   --packed-soft:#12291F; --packed-line:#2E6146;
@@ -394,6 +395,7 @@ input::placeholder{color:var(--ink-3);opacity:.6}
 .dist{
   width:min(560px,calc(100vw - 16px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:var(--r);
   background:var(--paper);color:var(--ink);box-shadow:var(--pop);overflow:auto;overscroll-behavior:contain;
+  container:dist / inline-size;--diff-bg:color-mix(in srgb,var(--seg) 24%,transparent);
 }
 .dist::backdrop{background:rgba(10,17,48,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
 .dist[open]{animation:pop-c .2s cubic-bezier(.2,.8,.2,1) both}
@@ -411,10 +413,10 @@ input::placeholder{color:var(--ink-3);opacity:.6}
   padding:2px 8px;border-radius:100px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent-ink);
 }
 .d-hint{margin:10px 0 4px;font-size:13px;color:var(--ink-3);line-height:1.5}
-.dcell{margin-top:10px;font-family:var(--mono);font-size:var(--fs-cap);font-weight:600;letter-spacing:var(--ls-cap);text-transform:uppercase;color:var(--ink-3)}
+.dcell{margin-top:12px;font-size:13px;font-weight:600;color:var(--ink-2)}
 .dline{border-top:1px solid var(--rule);padding:12px 0}
 .dline-h{display:flex;gap:8px 10px;align-items:baseline;flex-wrap:wrap;font-size:14px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
-.dline-n{margin:4px 0 0;font-size:13px;color:var(--ink-3);line-height:1.45}
+.dline-n{margin:4px 0 0;font-size:13px;color:var(--accent-ink);line-height:1.45}
 .badge{
   flex:none;font-family:var(--mono);font-size:var(--fs-cap);font-weight:600;letter-spacing:var(--ls-cap);text-transform:uppercase;
   padding:2px 7px;border-radius:var(--r);border:1px solid var(--rule-2);background:var(--paper-2);color:var(--ink-3);
@@ -422,28 +424,51 @@ input::placeholder{color:var(--ink-3);opacity:.6}
 .badge.perfect{color:var(--good);border-color:var(--good);background:var(--good-soft)}
 .badge.check{color:var(--accent-ink);border-color:var(--accent);background:var(--accent-soft)}
 .drow{
-  display:grid;grid-template-columns:20px minmax(0,1fr);gap:3px 10px;align-items:start;
-  margin-top:8px;padding:10px 11px;border:1px solid var(--rule);border-radius:var(--r);background:var(--paper-2);cursor:pointer;
+  display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:5px 12px;align-items:start;
+  margin-top:8px;padding:11px 12px;border:1px solid var(--rule);border-radius:var(--r);background:var(--paper-2);cursor:pointer;
+  transition:border-color .14s ease,background .14s ease;
 }
+.drow:hover{border-color:var(--rule-2)}
 .drow.on{border-color:var(--good);background:var(--good-soft)}
 .drow.off{cursor:not-allowed;opacity:.62}
-.drow input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--good);cursor:inherit}
-.drow-t{font-size:14px;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
-.drow-t b{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent-ink);margin-right:6px}
+.drow input{grid-row:1 / span 3;width:18px;height:18px;margin:1px 0 0;accent-color:var(--good);cursor:inherit}
+.drow-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.drow-no{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent-ink);margin-right:2px}
+.tag{
+  font-family:var(--mono);font-size:12px;line-height:1.5;padding:0 6px;border-radius:var(--r);
+  border:1px solid var(--rule);background:var(--paper);color:var(--ink-2);white-space:nowrap;
+}
+.tag.diff,.drow-p b.diff{background:var(--diff-bg);border-color:transparent;color:var(--seg-ink);font-weight:600}
+.drow-t{grid-column:2;font-size:14px;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
 .drow-m{grid-column:2;font-family:var(--mono);font-size:12px;line-height:1.55;color:var(--ink-2);overflow-wrap:anywhere}
 .drow-m .to{color:var(--good);font-weight:600}
 .drow-m .why{color:var(--accent-ink)}
 .drow-m .taken{color:var(--ink-3);font-weight:600}
+.drow-p{grid-column:3;grid-row:1 / span 3;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.drow-p b{display:inline-block;font-size:15px;font-weight:600;color:var(--ink);padding:0 4px;margin-right:-4px;border-radius:var(--r)}
+.drow-p small{display:block;margin-top:2px;font-size:12px;color:var(--ink-3)}
+.drow-p small.diff{color:var(--seg-ink);font-weight:600}
+/* Narrow window: the price moves under the tags so the tags and item name get the full width. */
+@container dist (max-width:440px){
+  .drow{grid-template-columns:18px minmax(0,1fr);gap:5px 10px;padding:10px}
+  .drow input{grid-row:1 / span 4}
+  .drow-top{order:0}
+  .drow-p{order:1;grid-column:2;grid-row:auto;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;text-align:left}
+  .drow-p b{margin:0 0 0 -4px}
+  .drow-p small{display:inline;margin:0}
+  .drow-t{order:2}
+  .drow-m{order:3}
+}
 .dist details{border-top:1px solid var(--rule);padding:12px 0}
-.dist summary{cursor:pointer;min-height:24px;font-family:var(--mono);font-size:var(--fs-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.dist summary{cursor:pointer;min-height:24px;font-size:14px;font-weight:600;color:var(--ink-2)}
 .dsearch{display:flex;gap:8px;margin-top:10px}
 .dsearch input{flex:1;min-width:0}
 .dgroup{margin:12px 0 0;font-size:13px;font-weight:600;color:var(--ink-2)}
 .dsum{
-  margin:4px 0 0;padding:11px 12px;border-radius:var(--r);background:var(--paper-3);
-  font-family:var(--mono);font-size:13px;line-height:1.55;color:var(--ink);
+  margin:0;padding:11px 12px;border-radius:var(--r);background:var(--paper-3);
+  font-size:14px;line-height:1.55;color:var(--ink);
 }
-.dsum b{color:var(--good);font-weight:600}
+.dsum b{font-family:var(--mono);font-size:13px;color:var(--good);font-weight:600}
 /* the buttons stay at the bottom of the window while the rows scroll */
 .d-foot{position:sticky;bottom:0;display:grid;gap:8px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--rule)}
 .d-btns{display:grid;grid-template-columns:1fr 2fr;gap:8px}
@@ -1478,7 +1503,7 @@ input::placeholder{color:var(--ink-3);opacity:.6}
   // the slip builder left on the cell, else from the cell text), tick the perfect matches,
   // then save Payment Status PAID + SHIPMENT TAG SHIPPED. The script reads every ticked row
   // again and works out what to write, so the preview here is only for looking.
-  var DIST_BADGE = { perfect:'Perfect', check:'Check', blocked:'Blocked', none:'Not found' };
+  var DIST_BADGE = { perfect:'Perfect', pick:'Pick one', check:'Check', blocked:'Blocked', none:'Not found' };
   var distDlg = $('dist');
   var dist = { seq:0 };
 
@@ -1520,11 +1545,11 @@ input::placeholder{color:var(--ink-3);opacity:.6}
       $('d-test').hidden = !m.testFile && !res.testFile;
       (m.customers || []).forEach(function (c) { var n = c.name + (c.level === 2 ? '' : ' (check)'); if (found.indexOf(n) < 0) { found.push(n); } });
       html += (m.lines || []).map(function (l, i) {
-        var line = 'R' + cell.row + 'L' + (i + 1);
+        var line = 'R' + cell.row + 'L' + (i + 1), ctx = { diff:distDiff(l.rows, l.item), item:l.item };
         l.rows.forEach(function (v) { dist.rows[v.row] = v; seen[v.row] = true; if (v.ticked && !dist.ticked[v.row]) { dist.ticked[v.row] = line; } });
         return '<div class="dline">' +
-          '<div class="dline-h"><span>' + (i + 1) + '. ' + esc(l.text) + '</span><span class="badge ' + esc(l.status) + '">' + (DIST_BADGE[l.status] || esc(l.status)) + '</span></div>' +
-          (l.note ? '<p class="dline-n">' + esc(l.note) + '</p>' : '') + l.rows.map(function (v) { return distRowHtml(v, line); }).join('') + '</div>';
+          '<div class="dline-h"><span>' + (i + 1) + '. ' + esc(l.text) + '</span>' + distBadge(l) + '</div>' +
+          (l.note ? '<p class="dline-n">' + esc(l.note) + '</p>' : '') + l.rows.map(function (v) { return distRowHtml(v, line, ctx); }).join('') + '</div>';
       }).join('');
       (m.others || []).forEach(function (v) { if (!seen[v.row]) { seen[v.row] = true; dist.rows[v.row] = v; others.push(v); } });
     });
@@ -1548,20 +1573,46 @@ input::placeholder{color:var(--ink-3);opacity:.6}
     distRender();
   }
 
+  var distNorm = function (t) { return String(t || '').toLowerCase().replace(/\s+/g, ' ').trim(); };
+  // Rows of one line with the same item name (twins): the fields that differ are what you pick by.
+  function distDiff(rows, item) {
+    var d = {}, twins = rows.filter(function (v) { return distNorm(v.item) === distNorm(item); });
+    if (twins.length < 2) { return d; }
+    [['batch', function (v) { return v.batch || ''; }], ['inv', function (v) { return v.invDate || ''; }],
+     ['total', function (v) { return String(v.total); }], ['qty', function (v) { return String(v.qty); }]].forEach(function (f) {
+      var seen = {};
+      twins.forEach(function (v) { seen[f[1](v)] = true; });
+      if (Object.keys(seen).length > 1) { d[f[0]] = true; }
+    });
+    return d;
+  }
+  // Several rows fit the line equally: say "Pick one", not "Perfect".
+  function distBadge(l) {
+    var st = l.status === 'perfect' && /rows match/.test(l.note || '') ? 'pick' : l.status;
+    return '<span class="badge ' + (st === 'pick' ? 'check' : esc(st)) + '">' + (DIST_BADGE[st] || esc(st)) + '</span>';
+  }
+
   // line: where this copy of the row sits ('L2' = order line 2, 'O' = other rows, 'S' = search).
   // A row can be a choice under more than one line. Its tick belongs to one line only.
-  function distRowHtml(v, line) {
-    var off = !!v.blocked;
-    var meta = [v.batch || 'no batch', 'seq ' + (v.seq === '' ? '-' : v.seq), 'qty ' + v.qty, v.total, 'inv ' + (v.invDate || '-')].map(esc).join(' · ');
+  // ctx (order lines only): diff = fields that differ between the line's twins, item = the line's item name.
+  function distRowHtml(v, line, ctx) {
+    var off = !!v.blocked, d = (ctx && ctx.diff) || {};
     var now = [v.pay || '(blank)', v.mod || 'no MOD', v.ship || 'no tag'].map(esc).join(' · ');
     var why = v.blocked || v.warn;
-    return '<label class="drow' + (off ? ' off' : '') + '">' +
+    var tag = function (k, t) { return '<span class="tag' + (d[k] ? ' diff' : '') + '">' + esc(t) + '</span>'; };
+    var showItem = !ctx || distNorm(v.item) !== distNorm(ctx.item);   // same name as the order line: don't repeat it
+    return '<label class="drow' + (off ? ' off' : '') + '" data-row="' + v.row + '">' +
         '<input type="checkbox" data-row="' + v.row + '" data-line="' + line + '"' + (off ? ' data-off="1" disabled' : '') + '>' +
-        '<span class="drow-t"><b>Row ' + v.row + '</b>' + esc(v.item) + '</span>' +
-        '<span class="drow-m">' + now + '<span class="to"></span>' +
-          (why ? ' <span class="why">' + esc(why) + '</span>' : '') + '<br>' + meta + '</span>' +
+        '<span class="drow-top"><span class="drow-no">Row ' + v.row + '</span>' +
+          tag('batch', v.batch ? v.batch + ' batch' : 'no batch') + tag('inv', v.invDate ? 'inv ' + v.invDate : 'no invoice date') +
+          (v.hold ? '<span class="tag hold">On hold</span>' : '') + '</span>' +
+        (showItem ? '<span class="drow-t">' + esc(v.item) + '</span>' : '') +
+        '<span class="drow-m">' + now + '<span class="to"></span>' + (why ? ' <span class="why">' + esc(why) + '</span>' : '') + '</span>' +
+        '<span class="drow-p"><b' + (d.total ? ' class="diff"' : '') + '>' + esc(v.total) + '</b>' +
+          '<small' + (d.qty ? ' class="diff"' : '') + '>qty ' + esc(v.qty) + '</small><small>seq ' + esc(v.seq === '' ? '-' : v.seq) + '</small></span>' +
       '</label>';
   }
+
 
   function distTicked() { return Object.keys(dist.ticked || {}).map(function (k) { return dist.rows[k]; }).filter(Boolean); }
 
@@ -1593,7 +1644,7 @@ input::placeholder{color:var(--ink-3);opacity:.6}
       sum.innerHTML = 'Sets Payment Status <b>PAID</b> and SHIPMENT TAG <b>SHIPPED</b> on ' + n + ' row' + (n === 1 ? '' : 's') + '.' +
         (mods ? ' MOD filled on ' + mods + ' row' + (mods === 1 ? '' : 's') + ' that had none.' : '');
     }
-    $('d-save').textContent = dist.saving ? 'Saving…' : n ? 'Save to ' + n + ' row' + (n === 1 ? '' : 's') : 'Save';
+    $('d-save').textContent = dist.saving ? 'Saving…' : n ? 'Save SHIPPED to ' + n + ' row' + (n === 1 ? '' : 's') : 'Save';
     $('d-save').disabled = !!dist.busy || !n;
     $('d-skip').disabled = !!dist.saving;
     $('d-close').disabled = !!dist.saving;
