@@ -433,6 +433,7 @@ input::placeholder{color:var(--ink-3);opacity:.6}
 .drow-m{grid-column:2;font-family:var(--mono);font-size:12px;line-height:1.55;color:var(--ink-2);overflow-wrap:anywhere}
 .drow-m .to{color:var(--good);font-weight:600}
 .drow-m .why{color:var(--accent-ink)}
+.drow-m .taken{color:var(--ink-3);font-weight:600}
 .dist details{border-top:1px solid var(--rule);padding:12px 0}
 .dist summary{cursor:pointer;min-height:24px;font-family:var(--mono);font-size:var(--fs-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
 .dsearch{display:flex;gap:8px;margin-top:10px}
@@ -1519,10 +1520,11 @@ input::placeholder{color:var(--ink-3);opacity:.6}
       $('d-test').hidden = !m.testFile && !res.testFile;
       (m.customers || []).forEach(function (c) { var n = c.name + (c.level === 2 ? '' : ' (check)'); if (found.indexOf(n) < 0) { found.push(n); } });
       html += (m.lines || []).map(function (l, i) {
-        l.rows.forEach(function (v) { dist.rows[v.row] = v; seen[v.row] = true; if (v.ticked) { dist.ticked[v.row] = true; } });
+        var line = 'R' + cell.row + 'L' + (i + 1);
+        l.rows.forEach(function (v) { dist.rows[v.row] = v; seen[v.row] = true; if (v.ticked && !dist.ticked[v.row]) { dist.ticked[v.row] = line; } });
         return '<div class="dline">' +
           '<div class="dline-h"><span>' + (i + 1) + '. ' + esc(l.text) + '</span><span class="badge ' + esc(l.status) + '">' + (DIST_BADGE[l.status] || esc(l.status)) + '</span></div>' +
-          (l.note ? '<p class="dline-n">' + esc(l.note) + '</p>' : '') + l.rows.map(distRowHtml).join('') + '</div>';
+          (l.note ? '<p class="dline-n">' + esc(l.note) + '</p>' : '') + l.rows.map(function (v) { return distRowHtml(v, line); }).join('') + '</div>';
       }).join('');
       (m.others || []).forEach(function (v) { if (!seen[v.row]) { seen[v.row] = true; dist.rows[v.row] = v; others.push(v); } });
     });
@@ -1535,7 +1537,7 @@ input::placeholder{color:var(--ink-3);opacity:.6}
     $('d-lines').innerHTML = html;
     $('d-others').hidden = !others.length;
     $('d-others-sum').textContent = 'Other TO SHIP rows of this customer (' + others.length + ')';
-    $('d-other-rows').innerHTML = others.map(distRowHtml).join('');
+    $('d-other-rows').innerHTML = others.map(function (v) { return distRowHtml(v, 'O'); }).join('');
     distRender();
   }
 
@@ -1546,31 +1548,43 @@ input::placeholder{color:var(--ink-3);opacity:.6}
     distRender();
   }
 
-  function distRowHtml(v) {
+  // line: where this copy of the row sits ('L2' = order line 2, 'O' = other rows, 'S' = search).
+  // A row can be a choice under more than one line. Its tick belongs to one line only.
+  function distRowHtml(v, line) {
     var off = !!v.blocked;
     var meta = [v.batch || 'no batch', 'seq ' + (v.seq === '' ? '-' : v.seq), 'qty ' + v.qty, v.total, 'inv ' + (v.invDate || '-')].map(esc).join(' · ');
     var now = [v.pay || '(blank)', v.mod || 'no MOD', v.ship || 'no tag'].map(esc).join(' · ');
     var why = v.blocked || v.warn;
     return '<label class="drow' + (off ? ' off' : '') + '">' +
-        '<input type="checkbox" data-row="' + v.row + '"' + (off ? ' disabled' : '') + '>' +
+        '<input type="checkbox" data-row="' + v.row + '" data-line="' + line + '"' + (off ? ' data-off="1" disabled' : '') + '>' +
         '<span class="drow-t"><b>Row ' + v.row + '</b>' + esc(v.item) + '</span>' +
-        '<span class="drow-m">' + now + '<span class="to" data-to="' + v.row + '"></span>' +
+        '<span class="drow-m">' + now + '<span class="to"></span>' +
           (why ? ' <span class="why">' + esc(why) + '</span>' : '') + '<br>' + meta + '</span>' +
       '</label>';
   }
 
   function distTicked() { return Object.keys(dist.ticked || {}).map(function (k) { return dist.rows[k]; }).filter(Boolean); }
 
+  function distLineName(id) {
+    var m = /^R(\d+)L(\d+)$/.exec(id);
+    if (!m) { return id === 'O' ? 'Other rows' : 'Search'; }
+    return (dist.cells && dist.cells.length > 1 ? 'row ' + m[1] + ', ' : '') + 'line ' + m[2];
+  }
+
   function distRender() {
+    // Each copy of a row: ticked here, ticked under another line (greyed), or free.
     [].forEach.call(distDlg.querySelectorAll('input[type=checkbox][data-row]'), function (cb) {
-      var on = !!dist.ticked[cb.getAttribute('data-row')];
-      cb.checked = on;
-      cb.closest('.drow').classList.toggle('on', on);
-    });
-    [].forEach.call(distDlg.querySelectorAll('[data-to]'), function (el) {
-      var v = dist.rows[el.getAttribute('data-to')], on = v && dist.ticked[v.row];
-      var ch = on ? (v.changes || []) : [];
-      el.textContent = ch.length ? ' → ' + ch.map(function (c) { return c.to; }).join(' · ') : (on ? ' (no change)' : '');
+      var r = cb.getAttribute('data-row'), owner = dist.ticked[r], off = !!cb.getAttribute('data-off');
+      var mine = !!owner && owner === cb.getAttribute('data-line'), taken = !!owner && !mine;
+      cb.checked = mine;
+      cb.disabled = off || taken;
+      var el = cb.closest('.drow');
+      el.classList.toggle('on', mine);
+      el.classList.toggle('off', off || taken);
+      var to = el.querySelector('.to, .taken'), v = dist.rows[r], ch = mine && v ? (v.changes || []) : [];
+      to.className = taken ? 'taken' : 'to';
+      to.textContent = taken ? ' · Ticked for ' + distLineName(owner)
+        : ch.length ? ' \u2192 ' + ch.map(function (c) { return c.to; }).join(' · ') : (mine ? ' (no change)' : '');
     });
     var rows = distTicked(), n = rows.length, sum = $('d-sum');
     sum.hidden = !n;
@@ -1589,7 +1603,7 @@ input::placeholder{color:var(--ink-3);opacity:.6}
     var cb = e.target;
     if (!cb.matches || !cb.matches('input[type=checkbox][data-row]')) { return; }
     var row = cb.getAttribute('data-row');
-    if (cb.checked) { dist.ticked[row] = true; } else { delete dist.ticked[row]; }
+    if (cb.checked) { dist.ticked[row] = cb.getAttribute('data-line'); } else { delete dist.ticked[row]; }
     distRender();
   });
 
@@ -1607,7 +1621,7 @@ input::placeholder{color:var(--ink-3);opacity:.6}
       if (!groups.length) { box.innerHTML = '<p class="dline-n">No TO SHIP rows for "' + esc(q) + '".</p>'; return; }
       box.innerHTML = groups.map(function (g) {
         g.rows.forEach(function (v) { dist.rows[v.row] = v; });
-        return '<p class="dgroup">' + esc(g.name) + ' (' + g.rows.length + ')</p>' + g.rows.map(distRowHtml).join('');
+        return '<p class="dgroup">' + esc(g.name) + ' (' + g.rows.length + ')</p>' + g.rows.map(function (v) { return distRowHtml(v, 'S'); }).join('');
       }).join('') + (res.more ? '<p class="dline-n">More rows than shown. Type more of the name.</p>' : '');
       distRender();
     }, function () {

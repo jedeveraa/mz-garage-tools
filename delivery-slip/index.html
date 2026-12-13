@@ -595,6 +595,7 @@ pre#out.empty::first-line{font-weight:400}
 .drow-m{grid-column:2;font-family:var(--mono);font-size:12px;line-height:1.55;color:var(--ink-2);overflow-wrap:anywhere}
 .drow-m .to{color:var(--good);font-weight:600}
 .drow-m .why{color:var(--accent-ink)}
+.drow-m .taken{color:var(--ink-3);font-weight:600}
 .dist details{border-top:1px solid var(--rule);padding:12px 0}
 .dist summary{cursor:pointer;font-family:var(--mono);font-size:var(--fs-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
 .dist summary:hover{color:var(--ink)}
@@ -2637,11 +2638,11 @@ pre#out.empty::first-line{font-weight:400}
     if (!names.length) { $('dist-search').open = true; }
 
     $('dist-lines').innerHTML = (res.lines || []).map(function (l, i) {
-      l.rows.forEach(function (v) { dist.rows[v.row] = v; if (v.ticked) { dist.ticked[v.row] = true; } });
+      l.rows.forEach(function (v) { dist.rows[v.row] = v; if (v.ticked) { dist.ticked[v.row] = 'L' + (i + 1); } });
       return '<div class="dline">' +
           '<div class="dline-h"><span>' + (i + 1) + '. ' + esc(l.text) + '</span><span class="badge ' + esc(l.status) + '">' + (DIST_BADGE[l.status] || esc(l.status)) + '</span></div>' +
           (l.note ? '<p class="dline-n">' + esc(l.note) + '</p>' : '') +
-          l.rows.map(distRowHtml).join('') +
+          l.rows.map(function (v) { return distRowHtml(v, 'L' + (i + 1)); }).join('') +
         '</div>';
     }).join('');
 
@@ -2649,7 +2650,7 @@ pre#out.empty::first-line{font-weight:400}
     others.forEach(function (v) { dist.rows[v.row] = v; });
     $('dist-others').hidden = !others.length;
     $('dist-others-sum').textContent = 'Other open rows of this customer (' + others.length + ')';
-    $('dist-other-rows').innerHTML = others.map(distRowHtml).join('');
+    $('dist-other-rows').innerHTML = others.map(function (v) { return distRowHtml(v, 'O'); }).join('');
 
     var warn = (res.warnings || []).join(' ');
     note($('dist-note'), warn, warn ? 'warn' : '');
@@ -2664,16 +2665,18 @@ pre#out.empty::first-line{font-weight:400}
   }
 
   // One row of distribution_main. Blocked rows (not paid yet) can't be ticked.
-  function distRowHtml(v) {
+  // line: where this copy of the row sits ('L2' = order line 2, 'O' = other rows, 'S' = search).
+  // A row can be a choice under more than one line. Its tick belongs to one line only.
+  function distRowHtml(v, line) {
     var off = !!v.blocked;
     var meta = [v.batch || 'no batch', 'seq ' + (v.seq === '' ? '-' : v.seq), 'qty ' + v.qty, v.total, 'inv ' + (v.invDate || '-')]
       .map(esc).join(' · ');
     var now = [v.pay || '(blank)', v.mod || 'no MOD', v.ship || 'no tag'].map(esc).join(' · ');
     var why = v.blocked || v.warn;
     return '<label class="drow' + (off ? ' off' : '') + '" data-row="' + v.row + '">' +
-        '<input type="checkbox" data-row="' + v.row + '"' + (off ? ' disabled' : '') + '>' +
+        '<input type="checkbox" data-row="' + v.row + '" data-line="' + line + '"' + (off ? ' data-off="1" disabled' : '') + '>' +
         '<span class="drow-t"><b>Row ' + v.row + '</b>' + esc(v.item) + (v.hold ? '<span class="badge hold">On hold</span>' : '') + '</span>' +
-        '<span class="drow-m">' + now + '<span class="to" data-to="' + v.row + '"></span>' +
+        '<span class="drow-m">' + now + '<span class="to"></span>' +
           (why ? ' <span class="why">' + esc(why) + '</span>' : '') + '<br>' + meta + '</span>' +
       '</label>';
   }
@@ -2682,16 +2685,22 @@ pre#out.empty::first-line{font-weight:400}
     return Object.keys(dist.ticked).map(function (k) { return dist.rows[k]; }).filter(Boolean);
   }
 
+  function distLineName(id) { var m = /L(\d+)$/.exec(id); return m ? 'line ' + m[1] : id === 'O' ? 'Other rows' : 'Search'; }
+
   function distRender() {
+    // Each copy of a row: ticked here, ticked under another line (greyed), or free.
     [].forEach.call(distBox.querySelectorAll('input[type=checkbox][data-row]'), function (cb) {
-      var on = !!dist.ticked[cb.getAttribute('data-row')];
-      cb.checked = on;
-      cb.closest('.drow').classList.toggle('on', on);
-    });
-    [].forEach.call(distBox.querySelectorAll('[data-to]'), function (el) {
-      var v = dist.rows[el.getAttribute('data-to')];
-      var ch = v && dist.ticked[v.row] ? (v.changes || []) : [];
-      el.textContent = ch.length ? ' → ' + ch.map(function (c) { return c.to; }).join(' · ') : (v && dist.ticked[v.row] ? ' (no change)' : '');
+      var r = cb.getAttribute('data-row'), owner = dist.ticked[r], off = !!cb.getAttribute('data-off');
+      var mine = !!owner && owner === cb.getAttribute('data-line'), taken = !!owner && !mine;
+      cb.checked = mine;
+      cb.disabled = off || taken;
+      var el = cb.closest('.drow');
+      el.classList.toggle('on', mine);
+      el.classList.toggle('off', off || taken);
+      var to = el.querySelector('.to, .taken'), v = dist.rows[r], ch = mine && v ? (v.changes || []) : [];
+      to.className = taken ? 'taken' : 'to';
+      to.textContent = taken ? ' · Ticked for ' + distLineName(owner)
+        : ch.length ? ' \u2192 ' + ch.map(function (c) { return c.to; }).join(' · ') : (mine ? ' (no change)' : '');
     });
     var rows = distTicked(), n = rows.length;
     var sum = $('dist-sum');
@@ -2713,7 +2722,7 @@ pre#out.empty::first-line{font-weight:400}
     var cb = e.target;
     if (!cb.matches || !cb.matches('input[type=checkbox][data-row]')) { return; }
     var row = cb.getAttribute('data-row');
-    if (cb.checked) { dist.ticked[row] = true; } else { delete dist.ticked[row]; }
+    if (cb.checked) { dist.ticked[row] = cb.getAttribute('data-line'); } else { delete dist.ticked[row]; }
     distRender();
   });
 
@@ -2730,7 +2739,7 @@ pre#out.empty::first-line{font-weight:400}
       if (!groups.length) { box.innerHTML = '<p class="dline-n">No open rows for "' + esc(q) + '".</p>'; return; }
       box.innerHTML = groups.map(function (g) {
         g.rows.forEach(function (v) { dist.rows[v.row] = v; });
-        return '<p class="dgroup">' + esc(g.name) + ' (' + g.rows.length + ')</p>' + g.rows.map(distRowHtml).join('');
+        return '<p class="dgroup">' + esc(g.name) + ' (' + g.rows.length + ')</p>' + g.rows.map(function (v) { return distRowHtml(v, 'S'); }).join('');
       }).join('') + (res.more ? '<p class="dline-n">More rows than shown. Type more of the name.</p>' : '');
       distRender();
     }, function () {
