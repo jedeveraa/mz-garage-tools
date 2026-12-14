@@ -520,6 +520,8 @@ pre#out.empty::first-line{font-weight:400}
 #send.tbtn.primary:not(:disabled){background:var(--m);border-color:var(--m);color:var(--m-on)}
 #send.tbtn.primary:hover:not(:disabled){box-shadow:inset 0 0 0 100px rgba(13,20,54,.14)}
 #send{position:relative;overflow:hidden}
+/* busy keeps the mode color, so the fill runs in LBC red, Lalamove yellow, and so on (see Sync feedback) */
+#send.sfx-busy{--sfx-bg:var(--m);--sfx-on:var(--m-on)}
 .send-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:end}
 .date-field label{margin-bottom:6px}
 .date-field input{min-height:50px;padding:12px 10px}
@@ -660,12 +662,6 @@ pre#out.empty::first-line{font-weight:400}
   /* a new empty row rises in; transform and opacity only, so typing is never blocked */
   .row.enter{animation:row-in 220ms cubic-bezier(.2,.8,.2,1)}
   @keyframes row-in{from{opacity:0;transform:translateY(6px)}}
-  /* while Google works, a bar in the mode color runs along the bottom of the send button */
-  #send.busy::after{
-    content:'';position:absolute;left:0;bottom:0;width:40%;height:3px;background:var(--m);
-    animation:send-bar 1.1s cubic-bezier(.45,0,.55,1) infinite;
-  }
-  @keyframes send-bar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
   /* the sent box rises in and its flag runs twice, same as the GCash logger */
   .sent-box{animation:rise .28s cubic-bezier(.2,.8,.2,1) both}
   .sent-box::before{animation:flag-box 1.2s linear 2}
@@ -688,6 +684,239 @@ pre#out.empty::first-line{font-weight:400}
   .tray{padding:14px 14px 20px}
 }
 </style>
+<style id="sfx-css">
+/* ---------- Sync feedback: same block in the slip builder, labels page and GCash logger ----------
+   Busy: while Google works, the button fills slowly from the left (fast at first, then slower,
+   never full, with a fire line along the bottom), a ring turns and the seconds count up,
+   so a slow Apps Script never looks frozen.
+   Pop: when a row lands, a card rises in the middle of the screen with the row number, then goes
+   by itself (2.6 s). Hover holds it; tap it or press Esc to close it early. */
+.sfx-busy{position:relative;overflow:hidden;isolation:isolate;cursor:progress}
+.tbtn.sfx-busy,.tbtn.sfx-busy:hover,.tbtn.sfx-busy:disabled{
+  background:var(--sfx-bg,var(--ink));border-color:var(--sfx-bg,var(--ink));color:var(--sfx-on,var(--paper));
+  opacity:1;box-shadow:none;transform:none;cursor:progress;
+}
+.sfx-fill{
+  position:absolute;inset:0;z-index:-1;pointer-events:none;transform-origin:0 50%;transform:scaleX(0);
+  background:linear-gradient(to top,#FF8A10 0 3px,color-mix(in srgb,currentColor 18%,transparent) 3px);
+}
+.sfx-spin{
+  flex:none;width:14px;height:14px;border-radius:50%;
+  border:2px solid color-mix(in srgb,currentColor 28%,transparent);border-top-color:currentColor;
+}
+.sfx-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sfx-time{flex:none;font-family:var(--mono);font-variant-numeric:tabular-nums;opacity:.75;min-width:3ch;text-align:left}
+.sfx-time:empty{display:none}
+
+/* saving chip: the labels page moves the card away at once, so the wait shows down here */
+.sfx-chip{
+  position:fixed;z-index:31;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:13px 16px;
+  background:var(--ink);color:var(--paper);border-radius:var(--r);
+  box-shadow:var(--pop,0 1px 0 rgba(13,20,54,.06),0 22px 44px -18px rgba(13,20,54,.55));
+  font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
+}
+.sfx-chip[hidden]{display:none}
+
+.sfx-pop{
+  position:fixed;inset:0;margin:auto;z-index:60;width:min(340px,calc(100vw - 32px));height:fit-content;max-height:none;
+  padding:38px 24px 28px;border:0;border-radius:var(--r);overflow:hidden;
+  background:var(--paper);color:var(--ink);text-align:center;cursor:pointer;
+  box-shadow:0 0 0 1px var(--rule),var(--pop,0 1px 0 rgba(13,20,54,.06),0 22px 44px -18px rgba(13,20,54,.55)),
+    0 0 0 100vmax rgba(5,8,26,.26);   /* soft dim on the page; a shadow, so clicks still go through */
+}
+.sfx-pop[hidden]{display:none}
+.sfx-pop::before{
+  content:'';position:absolute;left:0;right:0;top:0;height:12px;
+  background:repeating-conic-gradient(var(--ink) 0 25%,var(--paper) 0 50%) 0 0/12px 12px;
+}
+.sfx-pop::after{
+  content:'';position:absolute;right:-48px;bottom:-60px;width:190px;height:190px;
+  background:var(--logo) center/contain no-repeat;opacity:.07;pointer-events:none;
+}
+.sfx-check{display:block;width:48px;height:48px;margin:0 auto 14px;color:var(--good)}
+.sfx-check circle{fill:color-mix(in srgb,currentColor 12%,transparent);stroke:currentColor;stroke-width:2}
+.sfx-check path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.sfx-k{
+  display:block;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--good);overflow-wrap:anywhere;
+}
+.sfx-t{
+  margin:8px 0 0;font-family:var(--cond);font-weight:800;font-size:clamp(40px,10vw,56px);line-height:.95;
+  text-transform:uppercase;letter-spacing:-.01em;overflow-wrap:anywhere;
+}
+.sfx-t em{font-style:normal;color:var(--accent-ink)}
+.sfx-s{margin:10px 0 0;font-size:14px;line-height:1.4;color:var(--ink-2);overflow-wrap:anywhere}
+.sfx-s:empty{display:none}
+/* the bar along the bottom runs down while the card waits to close */
+.sfx-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--good);transform-origin:0 50%}
+.sfx-pop.is-same .sfx-check,.sfx-pop.is-same .sfx-k{color:var(--ink-2)}
+.sfx-pop.is-same .sfx-bar{background:var(--ink-3)}
+.sfx-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+@media (prefers-reduced-motion: no-preference){
+  .sfx-fill{animation:sfx-crawl 45s linear forwards}
+  .sfx-spin{animation:sfx-spin .7s linear infinite}
+  .sfx-chip{animation:sfx-chip-in .24s cubic-bezier(.16,1,.3,1) both}
+  .sfx-pop.is-in{animation:sfx-in .42s cubic-bezier(.16,1,.3,1) both}
+  .sfx-pop.is-in::before{animation:sfx-flag 1.2s linear 2}
+  .sfx-pop.is-in .sfx-check circle{stroke-dasharray:114;stroke-dashoffset:114;animation:sfx-draw .5s cubic-bezier(.65,0,.35,1) .06s forwards}
+  .sfx-pop.is-in .sfx-check path{stroke-dasharray:26;stroke-dashoffset:26;animation:sfx-draw .3s cubic-bezier(.65,0,.35,1) .4s forwards}
+  .sfx-pop.is-in .sfx-t{animation:sfx-rise .5s cubic-bezier(.16,1,.3,1) .1s both}
+  .sfx-pop.is-in .sfx-bar{animation:sfx-drain var(--sfx-dur,2.6s) linear forwards}
+  .sfx-pop.is-held .sfx-bar{animation-play-state:paused}
+  .sfx-pop.is-out{animation:sfx-out .18s ease-in forwards}
+}
+@media (prefers-reduced-motion: reduce){
+  .sfx-fill{transform:none;opacity:.55}
+}
+/* fast at first, then slower; stops short of full until Google answers */
+@keyframes sfx-crawl{
+  0%{transform:scaleX(0);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+  6%{transform:scaleX(.34);animation-timing-function:cubic-bezier(.3,.6,.5,1)}
+  22%{transform:scaleX(.62);animation-timing-function:cubic-bezier(.3,.6,.5,1)}
+  55%{transform:scaleX(.82)}
+  100%{transform:scaleX(.93)}
+}
+@keyframes sfx-spin{to{transform:rotate(1turn)}}
+@keyframes sfx-chip-in{from{opacity:0;transform:translate(-50%,12px)}}
+@keyframes sfx-in{from{opacity:0;transform:translateY(14px) scale(.94);filter:blur(6px)}}
+@keyframes sfx-out{to{opacity:0;transform:scale(.97)}}
+@keyframes sfx-draw{to{stroke-dashoffset:0}}
+@keyframes sfx-rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes sfx-drain{to{transform:scaleX(0)}}
+@keyframes sfx-flag{to{background-position:24px 0}}
+</style>
+<script id="sfx-js">
+  // Sync feedback. SyncFx.busy(btn, label) / SyncFx.idle(btn): the loading button.
+  // SyncFx.pending(label) returns done(): the saving chip.
+  // SyncFx.pop({ k, pre, em, post, sub, same }): the "row added" card in the middle.
+  window.SyncFx = (function () {
+    function fmt(s) { return s < 60 ? s + 's' : Math.floor(s / 60) + 'm ' + ('0' + s % 60).slice(-2) + 's'; }
+
+    function busy(el, label) {
+      if (!el) { return; }
+      var b = el._sfx;
+      if (!b) {
+        b = el._sfx = { t0:Date.now(), html:el.innerHTML };
+        el.classList.add('sfx-busy');
+        el.setAttribute('aria-busy', 'true');
+        el.innerHTML = '<span class="sfx-fill" aria-hidden="true"></span><span class="sfx-spin" aria-hidden="true"></span>' +
+          '<span class="sfx-label"></span><span class="sfx-time" aria-hidden="true"></span>';
+        b.lab = el.querySelector('.sfx-label');
+        b.time = el.querySelector('.sfx-time');
+        b.timer = setInterval(function () {
+          var s = Math.floor((Date.now() - b.t0) / 1000);
+          b.time.textContent = s >= 1 ? fmt(s) : '';
+        }, 250);
+      }
+      if (b.lab.textContent !== label) { b.lab.textContent = label; }
+    }
+    // Puts the button back as it was before busy(). The caller may set its own text after.
+    function idle(el) {
+      var b = el && el._sfx;
+      if (!b) { return; }
+      clearInterval(b.timer);
+      el._sfx = null;
+      el.classList.remove('sfx-busy');
+      el.removeAttribute('aria-busy');
+      el.innerHTML = b.html;
+    }
+
+    var chip = null, chipN = 0, chipLabel = '';
+    function pending(label) {
+      if (!chip) {
+        chip = document.createElement('div');
+        chip.className = 'sfx-chip';
+        chip.setAttribute('role', 'status');
+        document.body.appendChild(chip);
+      }
+      chipN++; chipLabel = label;
+      chip.hidden = false;
+      busy(chip, chipN > 1 ? label + ' (' + chipN + ')' : label);
+      var done = false;
+      return function () {
+        if (done) { return; }
+        done = true;
+        chipN = Math.max(0, chipN - 1);
+        if (!chipN) { idle(chip); chip.hidden = true; }
+        else { busy(chip, chipN > 1 ? chipLabel + ' (' + chipN + ')' : chipLabel); }
+      };
+    }
+
+    var pop = null, sr = null, hideT = null, outT = null, left = 0, startedAt = 0, DUR = 2600;
+    var canPop = typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype;
+    function make() {
+      if (pop) { return; }
+      pop = document.createElement('div');
+      pop.className = 'sfx-pop';
+      pop.hidden = true;
+      if (canPop) { pop.setAttribute('popover', 'manual'); }
+      pop.setAttribute('aria-hidden', 'true');   // the live region below speaks for it
+      pop.innerHTML = '<svg class="sfx-check" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/><path d="M12 20.5l5.5 5.5L28.5 14"/></svg>' +
+        '<span class="sfx-k"></span><p class="sfx-t"></p><p class="sfx-s"></p><span class="sfx-bar"></span>';
+      pop.style.setProperty('--sfx-dur', DUR + 'ms');
+      sr = document.createElement('div');
+      sr.className = 'sfx-sr';
+      sr.setAttribute('role', 'status');
+      sr.setAttribute('aria-live', 'polite');
+      document.body.appendChild(pop);
+      document.body.appendChild(sr);
+      pop.addEventListener('click', close);
+      pop.addEventListener('mouseenter', hold);
+      pop.addEventListener('mouseleave', run);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) { close(); } });
+    }
+    function run() {
+      if (!pop || pop.hidden || pop.classList.contains('is-out')) { return; }
+      pop.classList.remove('is-held');
+      clearTimeout(hideT);
+      startedAt = Date.now();
+      hideT = setTimeout(close, Math.max(0, left));
+    }
+    function hold() {
+      if (!pop || pop.hidden || pop.classList.contains('is-out')) { return; }
+      clearTimeout(hideT);
+      left -= Date.now() - startedAt;
+      pop.classList.add('is-held');
+    }
+    function close() {
+      if (!pop || pop.hidden) { return; }
+      clearTimeout(hideT);
+      pop.classList.add('is-out');
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      outT = setTimeout(function () {
+        pop.classList.remove('is-in', 'is-out', 'is-held');
+        if (canPop) { try { pop.hidePopover(); } catch (e) {} }
+        pop.hidden = true;
+      }, reduce ? 0 : 180);
+    }
+    function show(o) {
+      make();
+      clearTimeout(hideT); clearTimeout(outT);
+      pop.querySelector('.sfx-k').textContent = o.k || '';
+      var t = pop.querySelector('.sfx-t');
+      t.textContent = o.pre ? o.pre + ' ' : '';
+      if (o.em != null && o.em !== '') { var em = document.createElement('em'); em.textContent = o.em; t.appendChild(em); }
+      if (o.post) { t.appendChild(document.createTextNode(' ' + o.post)); }
+      pop.querySelector('.sfx-s').textContent = o.sub || '';
+      pop.classList.toggle('is-same', !!o.same);
+      pop.classList.remove('is-in', 'is-out', 'is-held');
+      if (canPop) { try { if (pop.matches(':popover-open')) { pop.hidePopover(); } } catch (e) {} }
+      pop.hidden = false;
+      // the top layer puts it over an open dialog too (labels page, distribution window)
+      if (canPop) { try { pop.showPopover(); } catch (e) {} }
+      void pop.offsetWidth;   // restart the entrance when a second row lands right after the first
+      pop.classList.add('is-in');
+      sr.textContent = '';
+      setTimeout(function () { sr.textContent = [o.k, t.textContent, o.sub].filter(Boolean).join('. '); }, 60);
+      left = DUR;
+      run();
+    }
+
+    return { busy:busy, idle:idle, pending:pending, pop:show, closePop:close };
+  })();
+</script>
 </head>
 <body>
 <div class="mode-rail" aria-hidden="true"><span id="rail-label"></span></div>
@@ -2505,9 +2734,12 @@ pre#out.empty::first-line{font-weight:400}
     sendBtn.classList.remove('done', 'busy');
     if (sending) {
       sendBtn.disabled = true;
-      sendBtn.classList.add('busy');
-      sendBtn.textContent = slow ? 'Still adding...' : 'Adding to ' + m.sheet + '...';
-    } else if (isSent) {
+      // short label: the narrow button already wears the mode color, and the slip says which tab
+      SyncFx.busy(sendBtn, slow ? 'Still adding...' : 'Adding row...');
+      return;
+    }
+    SyncFx.idle(sendBtn);
+    if (isSent) {
       sendBtn.disabled = true;
     } else if (!syncReady()) {
       sendBtn.disabled = false;
@@ -2574,6 +2806,8 @@ pre#out.empty::first-line{font-weight:400}
         }
         note(sendHint, '', '');
         render();
+        SyncFx.pop({ k:(res.duplicate ? 'Already in ' : 'Added to ') + res.tab, pre:'Row', em:res.row,
+                     sub:res.duplicate ? 'Same slip, not added twice.' : '', same:!!res.duplicate });
         // the send button is gone now; hand focus to Next customer unless the user is typing somewhere
         var a = document.activeElement;
         if (!a || a === document.body || a === sendBtn) { $('next').focus({ preventScroll:true }); }
@@ -2760,8 +2994,9 @@ pre#out.empty::first-line{font-weight:400}
         (holds ? ' ' + holds + (holds === 1 ? ' row on hold goes' : ' rows on hold go') + ' HOLD → TO SHIP.' : '') +
         ' Payment Status stays as is.';
     }
-    distSaveBtn.textContent = dist.busy && dist.saving ? 'Saving...' : n ? 'Save TO SHIP to ' + n + ' row' + (n === 1 ? '' : 's') : 'Save';
     distSaveBtn.disabled = dist.busy || !n;
+    if (dist.busy && dist.saving) { SyncFx.busy(distSaveBtn, 'Saving TO SHIP...'); }
+    else { SyncFx.idle(distSaveBtn); distSaveBtn.textContent = n ? 'Save TO SHIP to ' + n + ' row' + (n === 1 ? '' : 's') : 'Save'; }
     // Skip while a save is on its way would hide a save that still lands, so wait for it.
     $('dist-skip').disabled = !!dist.saving;
   }
@@ -2819,6 +3054,7 @@ pre#out.empty::first-line{font-weight:400}
   });
 
   function distSaved(res) {
+    SyncFx.idle(distSaveBtn);
     var skipped = (res.skipped || []).map(function (s) { return 'row ' + s.row + ': ' + s.reason; }).join('; ');
     if (!res.ok || (!res.saved && skipped)) {
       distRender();
@@ -2835,6 +3071,9 @@ pre#out.empty::first-line{font-weight:400}
       ? '<b>Updated ' + n + ' row' + (n === 1 ? '' : 's') + '</b> in distribution_main.' +
         (skipped ? ' Skipped ' + esc(skipped) + '.' : '') + esc(link)
       : 'Nothing changed. The rows already had these tags.' + (skipped ? ' Skipped ' + esc(skipped) + '.' : '');
+    if (res.cells) {
+      SyncFx.pop({ k:'Distribution file updated', em:n, post:'row' + (n === 1 ? '' : 's'), sub:'MOD + TO SHIP in distribution_main' });
+    }
   }
 
   $('dist-undo').addEventListener('click', function () {
