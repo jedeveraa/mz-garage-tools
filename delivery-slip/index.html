@@ -2927,7 +2927,7 @@ pre#out.empty::first-line{font-weight:400}
   function distDiff(rows, item) {
     var d = {}, twins = rows.filter(function (v) { return distNorm(v.item) === distNorm(item); });
     if (twins.length < 2) { return d; }
-    [['batch', function (v) { return v.batch || ''; }], ['inv', function (v) { return v.invDate || ''; }],
+    [['batch', function (v) { return v.batch || ''; }], ['postBy', function (v) { return v.postBy || ''; }], ['inv', function (v) { return v.invDate || ''; }],
      ['total', function (v) { return String(v.total); }], ['qty', function (v) { return String(v.qty); }]].forEach(function (f) {
       var seen = {};
       twins.forEach(function (v) { seen[f[1](v)] = true; });
@@ -2953,7 +2953,7 @@ pre#out.empty::first-line{font-weight:400}
     return '<label class="drow' + (off ? ' off' : '') + '" data-row="' + v.row + '">' +
         '<input type="checkbox" data-row="' + v.row + '" data-line="' + line + '"' + (off ? ' data-off="1" disabled' : '') + '>' +
         '<span class="drow-top"><span class="drow-no">Row ' + v.row + '</span>' +
-          tag('batch', v.batch ? v.batch + ' batch' : 'no batch') + tag('inv', v.invDate ? 'inv ' + v.invDate : 'no invoice date') +
+          tag('batch', v.batch ? v.batch + ' batch' : 'no batch') + tag('postBy', v.postBy ? 'by ' + v.postBy : 'no poster') + tag('inv', v.invDate ? 'inv ' + v.invDate : 'no invoice date') +
           (v.hold ? '<span class="tag hold">On hold</span>' : '') + '</span>' +
         (showItem ? '<span class="drow-t">' + esc(v.item) + '</span>' : '') +
         '<span class="drow-m">' + now + '<span class="to"></span>' + (why ? ' <span class="why">' + esc(why) + '</span>' : '') + '</span>' +
