@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>HW Customers</title>
+<link rel="icon" href="../inventory/assets/mz-garage-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Saira+Condensed:wght@600;700&display=swap">
+<script>
+  // Same saved theme as the slip builder and labels page, set before paint.
+  try { var th = localStorage.getItem('hwSlip.theme'); if (th) document.documentElement.setAttribute('data-theme', th); } catch (e) {}
+  if (window.self !== window.top) document.documentElement.classList.add('is-framed');
+</script>
+<style>
+/* ============================================================
+   MZ GARAGE - Customers
+   The open customer is a garage: the roof line comes from the logo
+   (blue on the left, violet on the right), the copy bar is the floor.
+   Everything else stays quiet.
+   ============================================================ */
+:root{
+  --paper:#F5F7FF; --card:#FFFFFF; --sunk:#ECEFFA;
+  --ink:#0D1436; --ink-2:#3E4A78; --ink-3:#5E6A96;
+  --rule:#E1E6F5; --rule-2:#C3CAE2;
+  --accent:#F8500A; --accent-ink:#B83602; --accent-soft:#FFE8DA;
+  --mark:#FFF3D3; --mark-line:#FFC42E;
+  --roof-a:#2A6FEE; --roof-b:#8A2BD6;
+  --floor:#0D1436; --floor-ink:#EEF2FF; --floor-dim:#A9B4DA; --floor-line:#39467C;
+  --good:#1A6E56; --good-soft:#DBF0E7;
+  --ship:#1D4FC4; --ship-soft:#E0E9FD;
+  --hold:#7A3A00; --hold-soft:#FFEBCB;
+  --inv:#5B3FC9;  --inv-soft:#ECE8FF;
+  --bad:#C0261B;
+  --cond:'Saira Condensed','Arial Narrow',sans-serif;
+  --sans:'Archivo','Helvetica Neue',sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#050A1E; --card:#101838; --sunk:#182248;
+    --ink:#EEF2FF; --ink-2:#B4BEE0; --ink-3:#93A0CC;
+    --rule:#202B57; --rule-2:#3A4A84;
+    --accent:#FF9A16; --accent-ink:#FFB04A; --accent-soft:#352A2C;
+    --mark:#2C2A33; --mark-line:#FFC42E;
+    --roof-a:#5B8CFF; --roof-b:#A65CF0;
+    --floor:#1B2550;
+    --good:#5FE0B0; --good-soft:#0F2F2C; --ship:#9DBBFF; --ship-soft:#16295F;
+    --hold:#FFCB85; --hold-soft:#33261A; --inv:#C0B4FF; --inv-soft:#251F55; --bad:#FF8A80;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#050A1E; --card:#101838; --sunk:#182248;
+  --ink:#EEF2FF; --ink-2:#B4BEE0; --ink-3:#93A0CC;
+  --rule:#202B57; --rule-2:#3A4A84;
+  --accent:#FF9A16; --accent-ink:#FFB04A; --accent-soft:#352A2C;
+  --mark:#2C2A33; --mark-line:#FFC42E;
+  --roof-a:#5B8CFF; --roof-b:#A65CF0;
+  --floor:#1B2550;
+  --good:#5FE0B0; --good-soft:#0F2F2C; --ship:#9DBBFF; --ship-soft:#16295F;
+  --hold:#FFCB85; --hold-soft:#33261A; --inv:#C0B4FF; --inv-soft:#251F55; --bad:#FF8A80;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{height:100%;margin:0}
+body{
+  overflow:hidden;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+h1,h2,p,ul,dl,dd{margin:0;padding:0}
+ul{list-style:none}
+:focus-visible{outline:2px solid var(--roof-a);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.app{display:grid;grid-template-columns:304px minmax(0,1fr);height:100vh;height:100dvh}
+
+/* ---------- Left: find a customer ---------- */
+.find{display:flex;flex-direction:column;min-height:0;padding:22px 0 0 20px}
+.find-top{padding-right:4px}
+.title{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.title img{width:38px;height:38px;object-fit:contain}
+.is-framed .title img{display:none}
+.title h1{font-family:var(--cond);font-weight:700;font-size:28px;line-height:1}
+.search{position:relative}
+.search svg{position:absolute;left:14px;top:14px;width:18px;height:18px;color:var(--ink-3);pointer-events:none}
+.search input{
+  width:100%;height:46px;padding:0 40px 0 42px;border:1px solid var(--rule-2);border-radius:23px;
+  background:var(--card);font-size:16px;outline:0;transition:border-color .14s,box-shadow .14s;
+}
+.search input::placeholder{color:var(--ink-3)}
+.search input::-webkit-search-cancel-button{display:none}
+.search input:focus{border-color:var(--roof-a);box-shadow:0 0 0 4px color-mix(in srgb,var(--roof-a) 16%,transparent)}
+.search button{position:absolute;right:7px;top:7px;width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--ink-3);display:grid;place-items:center}
+.search button:hover{background:var(--sunk);color:var(--ink)}
+.search button svg{position:static;width:16px;height:16px}
+.find-head{display:flex;justify-content:space-between;gap:12px;padding:16px 12px 6px 14px;font-size:13px;color:var(--ink-3)}
+
+.people{flex:1;min-height:0;overflow-y:auto;padding:0 4px 16px 0;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
+.person{
+  display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:8px 10px 8px 14px;
+  border-radius:10px;cursor:pointer;
+}
+.person:hover,.person.is-at{background:var(--sunk)}
+.person[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.person span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500;line-height:1.3}
+.person mark{background:none;color:inherit;font-weight:700;text-decoration:underline;text-decoration-color:var(--mark-line);text-decoration-thickness:3px;text-underline-offset:3px}
+.person b{flex:none;min-width:24px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.person b.zero{color:var(--ink-3);font-weight:400}
+.person[aria-selected="true"] b.zero{color:inherit;opacity:.7}
+.people .sep{padding:14px 14px 6px;font-size:13px;color:var(--ink-3)}
+.people .more{padding:12px 14px;font-size:13px;color:var(--ink-3)}
+
+.sync{
+  display:flex;align-items:center;gap:9px;min-height:52px;margin-right:4px;padding:8px 2px 8px 14px;
+  border-top:1px solid var(--rule);font-size:13px;color:var(--ink-2);
+}
+.sync i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--ink-3)}
+.sync.live i{background:#22A97F}
+.sync.busy i{background:var(--roof-a)}
+.sync.err i{background:var(--bad)}
+.sync.err{color:var(--bad)}
+.sync p{flex:1;min-width:0;line-height:1.35}
+.ico{flex:none;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--ink-3);display:grid;place-items:center}
+.ico:hover{background:var(--sunk);color:var(--ink)}
+.ico svg{width:17px;height:17px}
+
+/* ---------- Right: the garage ---------- */
+.stage{display:flex;flex-direction:column;min-width:0;min-height:0;padding:16px 20px 20px;container:stage/inline-size}
+.garage{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}
+.roof{flex:none;display:block;width:100%;height:44px;overflow:visible;position:relative;z-index:1}
+.walls{
+  flex:1;display:flex;flex-direction:column;min-height:0;margin:-9px 14px 0;overflow:hidden;
+  background:var(--card);border:1px solid var(--rule);border-top:0;border-radius:0 0 16px 16px;
+}
+.who{display:flex;align-items:flex-start;gap:14px;padding:18px 20px 14px}
+.who .back{display:none;margin:-3px 0 0 -10px}
+.who-text{flex:1;min-width:0}
+.who h2{font-family:var(--cond);font-weight:700;font-size:34px;line-height:1.05;overflow-wrap:anywhere;text-wrap:balance}
+.who p{margin-top:6px;color:var(--ink-2)}
+.who p strong{font-weight:600;color:var(--ink)}
+
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 20px 14px}
+.seg{display:flex;padding:3px;border-radius:19px;background:var(--sunk)}
+.seg button{height:32px;padding:0 14px;border:0;border-radius:16px;background:none;color:var(--ink-2);font-size:14px;font-weight:500;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(13,20,54,.16)}
+.drop{position:relative}
+.drop>button{
+  display:flex;align-items:center;gap:7px;height:38px;padding:0 12px 0 15px;border:1px solid var(--rule-2);border-radius:19px;
+  background:none;font-size:14px;font-weight:500;color:var(--ink-2);white-space:nowrap;
+}
+.drop>button:hover,.drop>button[aria-expanded="true"]{border-color:var(--ink-3);color:var(--ink)}
+.drop>button.on{border-color:var(--ink);color:var(--ink);font-weight:600}
+.drop>button svg{width:14px;height:14px;transition:transform .16s var(--ease)}
+.drop>button[aria-expanded="true"] svg{transform:rotate(180deg)}
+.menu{
+  position:absolute;left:0;top:44px;z-index:20;min-width:232px;max-height:340px;overflow-y:auto;padding:6px;
+  background:var(--card);border:1px solid var(--rule-2);border-radius:14px;
+  box-shadow:0 18px 40px -16px rgba(5,10,30,.42);
+  transform-origin:20px 0;animation:open .15s var(--ease);
+}
+@keyframes open{from{opacity:0;transform:scale(.96)}}
+.menu label{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 10px;border-radius:9px;cursor:pointer;font-size:14px}
+.menu label:hover{background:var(--sunk)}
+.menu label span{flex:1}
+.menu label b{font-weight:500;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.clear{height:38px;padding:0 8px;border:0;background:none;font-size:14px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
+.clear:hover{color:var(--ink)}
+
+input[type=checkbox]{
+  appearance:none;flex:none;width:20px;height:20px;margin:0;border:1.5px solid var(--rule-2);border-radius:6px;background:var(--card);
+  display:grid;place-items:center;cursor:pointer;
+}
+input[type=checkbox]::after{content:"";width:10px;height:6px;margin-top:-2px;border:solid #0D1436;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg);opacity:0}
+input[type=checkbox]:checked,input[type=checkbox]:indeterminate{background:var(--mark-line);border-color:var(--mark-line)}
+input[type=checkbox]:checked::after{opacity:1}
+input[type=checkbox]:indeterminate::after{opacity:1;height:0;margin:0;transform:none;border-width:0 0 2.5px}
+input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
+
+/* Table: head and rows share one grid */
+.cols{display:grid;grid-template-columns:20px minmax(0,1fr) 40px 88px 104px 104px;column-gap:14px;align-items:start}
+.thead{overflow:hidden auto;scrollbar-width:thin;scrollbar-gutter:stable;display:flex;flex:none;align-items:center;padding:8px 8px 8px 20px;border-block:1px solid var(--rule);font-size:13px;color:var(--ink-3)}
+.thead .cols{flex:1;align-items:center}
+.thead .gap{width:36px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.rows{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
+.row{border-bottom:1px solid var(--rule)}
+.row-top{display:flex;align-items:flex-start;padding:0 8px 0 0}
+.row label{flex:1;min-width:0;padding:13px 0 13px 20px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.row.off label{cursor:default}
+.row label>input{margin-top:1px}
+@media (hover:hover){.row:not(.sel):not(.off) .row-top:hover{background:color-mix(in srgb,var(--sunk) 55%,transparent)}}
+.row.sel{background:var(--mark)}
+.item{font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:3px;font-size:13px;color:var(--ink-3)}
+.note{margin-top:5px;font-size:13px;color:var(--ink-2);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row .qty{font-weight:700}
+.each,.mod{display:block;margin-top:3px;font-size:13px;font-weight:400;color:var(--ink-3)}
+.tag{
+  display:inline-block;max-width:100%;padding:2px 9px;border-radius:11px;font-size:12.5px;font-weight:600;line-height:18px;
+  background:var(--sunk);color:var(--ink-2);overflow-wrap:anywhere;
+}
+.tag.none{padding-inline:0;background:none;font-weight:400;color:var(--ink-3)}
+.tag.good{background:var(--good-soft);color:var(--good)}
+.tag.ship{background:var(--ship-soft);color:var(--ship)}
+.tag.hold{background:var(--hold-soft);color:var(--hold)}
+.tag.inv{background:var(--inv-soft);color:var(--inv)}
+.tag.go{background:var(--accent-soft);color:var(--accent-ink)}
+.row .ico{margin-top:5px}
+.row .ico svg{transition:transform .18s var(--ease)}
+.row .ico[aria-expanded="true"] svg{transform:rotate(180deg)}
+.row.fresh{animation:fresh 2.6s ease-out}
+@keyframes fresh{0%,35%{background:var(--ship-soft)}}
+
+.more-info{padding:2px 20px 18px 54px}
+.more-info dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));grid-auto-flow:dense;gap:12px 18px}
+.more-info .wide{grid-column:1/-1}
+.more-info dt{font-size:12.5px;color:var(--ink-3)}
+.more-info dd{overflow-wrap:anywhere;white-space:pre-line}
+.more-info .nil{color:var(--ink-3)}
+.cost{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--sunk)}
+
+.blank{flex:1;display:grid;place-content:center;justify-items:center;gap:8px;padding:32px 24px;text-align:center}
+.blank img{width:132px;height:auto;margin-bottom:10px}
+.blank h2{font-family:var(--cond);font-size:28px;line-height:1.1;font-weight:700}
+.blank p{max-width:42ch;color:var(--ink-2)}
+
+/* The floor: copy bar */
+.floor{display:flex;align-items:center;gap:10px;min-height:68px;padding:11px 14px 11px 20px;background:var(--floor);color:var(--floor-ink)}
+.floor p{flex:1;min-width:0;line-height:1.3}
+.floor p b{display:block;font-weight:600}
+.floor p span{font-size:13px;color:var(--floor-dim)}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 18px;border:0;border-radius:23px;
+  background:#FF7A1A;color:#0D1436;font-weight:700;white-space:nowrap;transition:transform .1s ease-out,background-color .14s;
+}
+.btn:hover{background:#FF8F3D}
+.btn:active{transform:scale(.97)}
+.btn.line{background:none;color:var(--floor-ink);font-weight:600;box-shadow:inset 0 0 0 1.5px var(--floor-line)}
+.btn.line:hover{box-shadow:inset 0 0 0 1.5px var(--floor-dim)}
+.btn svg{width:17px;height:17px}
+.btn:disabled{background:var(--floor-line);color:var(--floor-dim);cursor:not-allowed;transform:none}
+.btn.done{background:#3FDCA0;color:#0D1436;box-shadow:none}
+.floor :focus-visible{outline-color:#fff}
+
+/* ---------- Connect form ---------- */
+.setup{width:100%;max-width:440px;margin:auto;padding:28px;background:var(--card);border:1px solid var(--rule);border-radius:16px}
+.setup h2{font-family:var(--cond);font-size:28px;font-weight:700;line-height:1.1}
+.setup p{margin:8px 0 18px;color:var(--ink-2)}
+.setup label{display:block;margin:0 0 14px;font-size:14px;font-weight:600}
+.setup input{display:block;width:100%;height:46px;margin-top:6px;padding:0 14px;border:1px solid var(--rule-2);border-radius:10px;background:var(--paper);font-size:16px;font-weight:400}
+.setup .err{min-height:21px;margin:0 0 10px;font-size:14px;color:var(--bad)}
+.setup div{display:flex;gap:8px}
+.setup .btn.line{color:var(--ink-2);box-shadow:none}
+
+/* Width of the right side, not the window: the workspace rail takes space too */
+@container stage (max-width:690px){
+  .thead .cols>:nth-child(n+3){display:none}
+  .thead .cols{grid-template-columns:20px 1fr}
+  .row .cols{grid-template-columns:20px 34px minmax(0,1fr) auto;column-gap:12px}
+  .row .cols>.c-item{grid-column:2/4;grid-row:1}
+  .row .cols>.c-total{grid-column:4;grid-row:1}
+  .row .cols>.c-qty{grid-column:2;grid-row:2;text-align:left;margin-top:8px}
+  .row .cols>.c-qty::after{content:" pc"}
+  .row .cols>.c-pay{grid-column:3;grid-row:2;margin-top:8px}
+  .row .cols>.c-ship{grid-column:4;grid-row:2;margin-top:8px;text-align:right}
+  .more-info{padding-left:20px}
+}
+@media (max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .find{padding:16px 12px 0 16px}
+  .stage{display:none;padding:10px 0 0}
+  .has-customer .find{display:none}
+  .has-customer .stage,.needs-setup .stage{display:flex}
+  .needs-setup .find{display:none}
+  .needs-setup .stage{padding:16px}
+  .walls{margin-inline:0;border-inline:0;border-bottom:0;border-radius:0}
+  .who{padding:14px 16px 12px}.who .back{display:grid}
+  .who h2{font-size:28px}
+  .filters{padding:0 16px 12px}
+  .thead{padding-left:16px}.row label{padding-left:16px}
+  .floor{flex-wrap:wrap;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+  .floor p{flex-basis:100%}
+  .floor .btn{flex:1;padding:0 10px}
+  #m-ship{left:auto;right:0;transform-origin:calc(100% - 20px) 0}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2.5"/><path d="M16 8V5.5A2.5 2.5 0 0 0 13.500 3h-7A2.500 2.500 0 0 0 4 5.500v8A2.500 2.500 0 0 0 6.500 16H8"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.300 5.700M20 5v6h-6"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <section class="find" aria-label="Find a customer">
+    <div class="find-top">
+      <div class="title"><img src="../inventory/assets/mz-garage-logo.png" alt="MZ Garage"><h1>Customers</h1></div>
+      <div class="search">
+        <svg aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="q" type="search" placeholder="Search a name" autocomplete="off" spellcheck="false"
+               role="combobox" aria-expanded="true" aria-controls="people" aria-label="Search a customer name">
+        <button id="q-clear" type="button" aria-label="Clear search" hidden><svg><use href="#i-x"/></svg></button>
+      </div>
+      <div class="find-head"><span id="find-label" aria-live="polite"></span><span>Not shipped</span></div>
+    </div>
+    <div class="people" id="people" role="listbox" aria-label="Customers"></div>
+    <div class="sync" id="sync">
+      <i aria-hidden="true"></i><p id="sync-text" role="status">Connecting</p>
+      <button class="ico" id="sync-now" type="button" aria-label="Check the sheet now" title="Check the sheet now"><svg><use href="#i-sync"/></svg></button>
+      <button class="ico" id="sync-set" type="button" aria-label="Sheet settings" title="Sheet settings"><svg><use href="#i-link"/></svg></button>
+    </div>
+  </section>
+
+  <main class="stage" id="stage">
+    <form class="setup" id="setup" hidden novalidate>
+      <h2>Connect the sheet</h2>
+      <p>Use the same Web app URL and key as the Delivery slip. This browser keeps them.</p>
+      <label>Web app URL<input id="set-url" type="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
+      <label>Key<input id="set-key" type="password" autocomplete="off"></label>
+      <p class="err" id="set-err" role="alert"></p>
+      <div><button class="btn" type="submit">Save and connect</button><button class="btn line" type="button" id="set-cancel">Cancel</button></div>
+    </form>
+
+    <div class="garage" id="garage">
+      <svg class="roof" viewBox="0 0 1000 44" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="roof-g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0"><stop offset=".3" stop-color="var(--roof-a)"/><stop offset=".7" stop-color="var(--roof-b)"/></linearGradient></defs>
+        <path d="M14 36 500 5 986 36V44H14Z" fill="var(--card)"/>
+        <path d="M4 37 500 5 996 37" fill="none" stroke="url(#roof-g)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <div class="walls">
+        <div class="blank" id="blank">
+          <img src="../inventory/assets/mz-garage-logo.png" alt="">
+          <h2 id="blank-h">Open a customer</h2>
+          <p id="blank-p">Search a name on the left to see their items.</p>
+        </div>
+        <div id="cust" hidden style="display:contents">
+          <header class="who">
+            <button class="ico back" id="back" type="button" aria-label="Back to customers"><svg><use href="#i-back"/></svg></button>
+            <div class="who-text"><h2 id="c-name"></h2><p id="c-sum"></p></div>
+          </header>
+          <div class="filters">
+            <div class="seg" role="group" aria-label="Items to show">
+              <button type="button" id="v-open">Not shipped</button><button type="button" id="v-all">Everything</button>
+            </div>
+            <div class="drop"><button type="button" id="f-pay" aria-expanded="false"></button><div class="menu" id="m-pay" hidden></div></div>
+            <div class="drop"><button type="button" id="f-ship" aria-expanded="false"></button><div class="menu" id="m-ship" hidden></div></div>
+            <button class="clear" id="f-clear" type="button" hidden>Clear filters</button>
+          </div>
+          <div class="thead">
+            <div class="cols"><input type="checkbox" id="all" aria-label="Select all items shown"><span id="shown"></span><span class="num">Qty</span><span class="num">Total</span><span>Payment</span><span>Shipment</span></div>
+            <span class="gap"></span>
+          </div>
+          <ul class="rows" id="rows"></ul>
+          <div class="floor">
+            <p aria-live="polite" id="picked"></p>
+            <button class="btn line" id="copy-name" type="button"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy name</span></button>
+            <button class="btn" id="copy-items" type="button"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy items</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var app = $('app');
+
+  /* ================= Settings (shared with the slip builder and labels page) ================= */
+  var SYNC_STORE = 'hw-slip-sheet-sync';
+  var URL_RE = /^https:\/\/script\.google\.com\/(macros|a\/macros\/[^\/]+)\/s\/[^\/]+\/exec$/;
+  var EVERY = 15000;          // wait between checks while the page is on screen
+  var LIST_MAX = 80;          // names drawn at once
+
+  function loadConf() {
+    try { var s = JSON.parse(localStorage.getItem(SYNC_STORE) || 'null'); if (s && s.url && s.key) return s; } catch (e) {}
+    return { url: '', key: '' };
+  }
+  var conf = loadConf();
+  function ready() { return URL_RE.test(conf.url) && !!conf.key; }
+
+  /* ================= Reading values ================= */
+  // Columns are found by header text, so moving a column inside A to R does not break the page.
+  // The letter position is the fallback.
+  var COLS = [
+    ['by', 'post by'], ['date', 'date'], ['batch', 'batch'], ['item', 'description'], ['seq', 'seq'],
+    ['yen', 'bought amount in yen'], ['rate', 'yen/php'], ['cost', 'bought amount (in php'], ['posted', 'posted'],
+    ['name', 'name'], ['qty', 'sold qty'], ['total', 'total amt'], ['joy', 'joyminer'], ['inv', 'invoice date'],
+    ['pay', 'payment'], ['mod', 'mod'], ['notes', 'comments'], ['ship', 'shipment tag']
+  ];
+  var at = {};
+  function mapCols(head) {
+    var h = head.map(function (x) { return fold(x); });
+    COLS.forEach(function (c, i) {
+      var hit = -1;
+      for (var k = 0; k < h.length && hit < 0; k++) if (h[k].indexOf(c[1]) === 0) hit = k;
+      at[c[0]] = hit < 0 ? i : hit;
+    });
+  }
+  function fold(s) { return String(s == null ? '' : s).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function oneLine(s) { return String(s).replace(/\s+/g, ' ').trim(); }
+  function money(s) { var n = parseFloat(String(s).replace(/[^\d.\-]/g, '')); return isFinite(n) ? n : 0; }
+  function peso(n) { return '\u20B1' + n.toLocaleString('en-PH', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function plural(n, w) { return n.toLocaleString('en-PH') + ' ' + w + (n === 1 ? '' : 's'); }
+
+  // Tags are typed by hand, so small typos count as the same tag (same rules as DistSync.gs).
+  function letters(s) { return String(s).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function payKey(v) {
+    var k = letters(v);
+    return /^PAIDHOLD/.test(k) ? 'PAID-HOLD' : /^SEMIPAID/.test(k) ? 'SEMI-PAID' : k ? oneLine(v).toUpperCase() : '';
+  }
+  function shipKey(v) {
+    var k = letters(v);
+    if (k === 'TOSHIP' || k === 'TOSHOP') return 'TO SHIP';
+    if (/^SH[A-Z]*ED$/.test(k)) return 'SHIPPED';
+    return k ? oneLine(v).toUpperCase() : '';
+  }
+  var PAY_ORDER = ['', 'INVOICED', 'SEMI-PAID', 'PAID-HOLD', 'PAID', 'PASSED', 'JOYJOY'];
+  var SHIP_ORDER = ['', 'HOLD', 'TO SHIP', 'TO BE PRINTED', 'SHIPPED'];
+  var PAY_TONE = { 'INVOICED': 'inv', 'SEMI-PAID': 'hold', 'PAID-HOLD': 'hold', 'PAID': 'good' };
+  var SHIP_TONE = { 'HOLD': 'hold', 'TO SHIP': 'go', 'TO BE PRINTED': 'go', 'SHIPPED': 'ship' };
+
+  /* ================= Data from the sheet ================= */
+  var head = [], hashes = [], blocks = [], first = 2, size = 500;
+  var people = new Map();     // folded name -> { key, name, recs, open, last }
+  var sorted = [];            // newest order first
+  var loaded = false;
+
+  function build() {
+    people = new Map();
+    var seen = {};
+    blocks.forEach(function (rows, b) {
+      rows.forEach(function (r, i) {
+        var get = function (k) { return String(r[at[k]] == null ? '' : r[at[k]]).trim(); };
+        var name = oneLine(get('name'));
+        if (!name) return;
+        var key = fold(name);
+        // Identity without the row number, so ticks survive when rows are inserted above.
+        var fp = [key, get('item'), get('seq'), get('batch'), get('date')].join('|');
+        seen[fp] = (seen[fp] || 0) + 1;
+        var rec = { row: first + b * size + i, id: fp + '#' + seen[fp], v: r, pay: payKey(get('pay')), ship: shipKey(get('ship')), get: get };
+        rec.qty = parseInt(get('qty').replace(/,/g, ''), 10) || 0;
+        rec.total = money(get('total'));
+        rec.open = rec.ship !== 'SHIPPED' && rec.pay !== 'PASSED' && rec.pay !== 'JOYJOY';
+        rec.sig = r.join('\u0001');
+        var p = people.get(key);
+        if (!p) { p = { key: key, name: name, recs: [], open: 0, last: 0 }; people.set(key, p); }
+        p.name = name;
+        p.recs.push(rec); p.last = rec.row;
+        if (rec.open) p.open++;
+      });
+    });
+    sorted = Array.from(people.values()).sort(function (a, b) { return b.last - a.last; });
+  }
+
+  /* ================= Live sync ================= */
+  var busy = false, timer = 0, fails = 0, lastOk = 0, failMsg = '', epoch = 0;
+
+  function onScreen() {
+    if (document.hidden) return false;
+    try { var f = window.frameElement; if (f && f.checkVisibility) return f.checkVisibility({ visibilityProperty: true }); } catch (e) {}
+    return true;
+  }
+  function post(body) {
+    var ctrl = new AbortController(), t = setTimeout(function () { ctrl.abort(); }, 90000);
+    // Plain-text body, so Apps Script needs no CORS preflight.
+    return fetch(conf.url, { method: 'POST', body: JSON.stringify(body), signal: ctrl.signal })
+      .then(function (r) { return r.json(); }).finally(function () { clearTimeout(t); });
+  }
+  function plan(ms) { clearTimeout(timer); timer = setTimeout(tick, ms); }
+  function tick() { if (onScreen()) sync(); else plan(2000); }
+
+  function sync() {
+    if (busy || !ready()) return;
+    clearTimeout(timer);
+    busy = true; showSync();
+    var mine = epoch;
+    post({ key: conf.key, action: 'viewSync', have: hashes }).then(function (res) {
+      if (mine !== epoch) return;
+      if (!res || !res.ok) {
+        var m = (res && res.error) || 'The sheet sent an empty reply.';
+        // The older script does not know this page yet, so it looks for a tab instead.
+        if (/^No tab named "undefined"/.test(m)) m = 'The sheet script needs an update. Paste the new files in Apps Script, then deploy a new version.';
+        throw { shown: m };
+      }
+      apply(res);
+      fails = 0; failMsg = ''; lastOk = Date.now();
+    }).catch(function (err) {
+      if (mine !== epoch) return;
+      fails++;
+      failMsg = err && err.shown ? err.shown : 'Could not reach the sheet. Check the internet connection.';
+      if (!loaded) blankSay('The sheet did not load', failMsg);
+    }).finally(function () {
+      if (mine !== epoch) return;
+      busy = false; showSync();
+      plan(fails ? Math.min(120000, EVERY * Math.pow(2, fails - 1)) : EVERY);
+    });
+  }
+
+  function apply(res) {
+    var changed = !loaded || res.blocks.length > 0 || res.hashes.length !== hashes.length || res.head.join('|') !== head.join('|');
+    head = res.head; first = res.first; size = res.size;
+    blocks.length = Math.min(blocks.length, res.hashes.length);
+    res.blocks.forEach(function (b) { blocks[b.i] = b.rows; });
+    hashes = res.hashes;
+    if (!changed) return;
+    var before = null, cur = open && people.get(open);
+    if (cur) { before = {}; cur.recs.forEach(function (r) { before[r.id] = r.sig; }); }
+    mapCols(head);
+    build();
+    if (!loaded) { loaded = true; blankSay('Open a customer', 'Search a name on the left to see their items.'); }
+    drawPeople();
+    if (open) refreshCustomer(before);
+  }
+
+  function ago(t) {
+    var s = Math.round((Date.now() - t) / 1000);
+    return s < 5 ? 'just now' : s < 60 ? s + ' sec ago' : Math.round(s / 60) + ' min ago';
+  }
+  function showSync() {
+    var el = $('sync'), t;
+    el.className = 'sync ' + (failMsg ? 'err' : !loaded && busy ? 'busy' : loaded ? 'live' : '');
+    if (!ready()) t = 'Not connected';
+    else if (failMsg) t = failMsg + (lastOk ? ' Showing data from ' + ago(lastOk) + '.' : '');
+    else if (!loaded) t = 'Loading the sheet';
+    else t = 'Live, checked ' + ago(lastOk);
+    if ($('sync-text').textContent !== t) $('sync-text').textContent = t;
+  }
+  setInterval(showSync, 5000);
+  $('sync-text').setAttribute('aria-live', 'off');
+  function wake() { if (onScreen() && Date.now() - lastOk > 5000) sync(); }
+  document.addEventListener('visibilitychange', wake);
+  window.addEventListener('focus', wake);
+  $('sync-now').addEventListener('click', sync);
+
+  /* ================= Left list ================= */
+  var hits = [], active = -1;
+
+  function near(a, b) {           // same word, or one letter off ("brian" / "bryan")
+    if (a === b) return true;
+    if (a.length < 4 || Math.abs(a.length - b.length) > 1) return false;
+    if (a.length === b.length && a.split('').sort().join('') === b.split('').sort().join('')) return true;   // swapped letters
+    var i = 0, j = 0, off = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++off > 1) return false;
+      if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+    }
+    return off + (a.length - i) + (b.length - j) <= 1;
+  }
+  function drawPeople() {
+    var q = fold($('q').value), words = q ? q.split(' ') : [];
+    $('q-clear').hidden = !$('q').value;
+    var full = sorted, close = [];
+    if (words.length) {
+      full = sorted.filter(function (p) { return words.every(function (w) { return p.key.indexOf(w) > -1; }); });
+      full.sort(function (a, b) { return (b.key.indexOf(q) === 0) - (a.key.indexOf(q) === 0) || b.last - a.last; });
+      if (full.length < 12) close = sorted.filter(function (p) {
+        if (full.indexOf(p) > -1) return false;
+        var pw = p.key.split(' ');
+        return words.every(function (w) { return pw.some(function (x) { return x.indexOf(w) === 0 || near(w, x); }); });
+      }).slice(0, 12);
+    }
+    var show = full.slice(0, LIST_MAX);
+    hits = show.concat(close);
+    if (active >= hits.length) active = -1;
+    var html = show.map(person).join('');
+    if (full.length > show.length) html += '<p class="more">' + (full.length - show.length).toLocaleString('en-PH') + ' more. Type a name to narrow it down.</p>';
+    if (close.length) html += '<p class="sep">Similar spelling</p>' + close.map(function (p, i) { return person(p, show.length + i); }).join('');
+    if (loaded && !hits.length) html = '<p class="more">No customer matches "' + esc($('q').value.trim()) + '". Try fewer letters.</p>';
+    var box = $('people');
+    if (box._html !== html) { box.innerHTML = html; box._html = html; }
+    $('find-label').textContent = !loaded ? '' : words.length ? plural(full.length, 'customer') : 'Latest orders first';
+    if (active > -1) $('q').setAttribute('aria-activedescendant', 'p' + active); else $('q').removeAttribute('aria-activedescendant');
+
+    function person(p, i) {
+      return '<div class="person' + (i === active ? ' is-at' : '') + '" role="option" id="p' + i + '" data-i="' + i + '" aria-selected="' + (p.key === open) + '"><span>' +
+        mark(p.name, words) + '</span><b' + (p.open ? '' : ' class="zero"') + '>' + p.open + '</b></div>';
+    }
+  }
+  function mark(name, words) {
+    // Only when folding keeps the length, so the underline lands on the right letters.
+    var low = fold(name);
+    if (!words.length || low.length !== name.length) return esc(name);
+    var on = [];
+    words.forEach(function (w) { var i = low.indexOf(w); if (i > -1) for (var k = 0; k < w.length; k++) on[i + k] = 1; });
+    var out = '', was = 0;
+    for (var i = 0; i < name.length; i++) {
+      if (!!on[i] !== !!was) { out += on[i] ? '<mark>' : '</mark>'; was = on[i]; }
+      out += esc(name[i]);
+    }
+    return out + (was ? '</mark>' : '');
+  }
+  $('q').addEventListener('input', function () { active = -1; $('people').scrollTop = 0; drawPeople(); });
+  $('q').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!hits.length) return;
+      active = (active + (e.key === 'ArrowDown' ? 1 : active < 0 ? 0 : -1) + hits.length) % hits.length;
+      drawPeople();
+      var el = $('p' + active); if (el) el.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter' && hits.length) { e.preventDefault(); openCustomer(hits[Math.max(active, 0)].key); }
+    else if (e.key === 'Escape' && $('q').value) { e.preventDefault(); clearSearch(); }
+  });
+  function clearSearch() { $('q').value = ''; active = -1; drawPeople(); $('q').focus(); }
+  $('q-clear').addEventListener('click', clearSearch);
+  $('people').addEventListener('click', function (e) {
+    var el = e.target.closest('.person'); if (el) { active = -1; openCustomer(hits[+el.dataset.i].key); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) || e.key === '/' && document.activeElement.type === 'checkbox') {
+      e.preventDefault(); $('q').focus(); $('q').select();
+    }
+  });
+
+  /* ================= Right side: one customer ================= */
+  var open = null, view = 'open', fPay = new Set(), fShip = new Set(), sel = new Set(), more = new Set(), lastTick = null, shown = [];
+
+  function blankSay(h, p) { $('blank-h').textContent = h; $('blank-p').textContent = p; }
+  function openCustomer(key) {
+    if (key !== open) { hush(); sel.clear(); more.clear(); fPay.clear(); fShip.clear(); view = 'open'; lastTick = null; $('rows').scrollTop = 0; }
+    open = key;
+    var p = people.get(key);
+    if (p && !p.open) view = 'all';        // nothing left to ship: show the history, not an empty page
+    app.classList.add('has-customer');
+    closeMenus(); drawPeople(); drawCustomer();
+  }
+  $('back').addEventListener('click', function () { open = null; app.classList.remove('has-customer'); drawCustomer(); drawPeople(); });
+
+  function visible(p) {
+    return p.recs.filter(function (r) {
+      return (view === 'all' || r.open) && (!fPay.size || fPay.has(r.pay)) && (!fShip.size || fShip.has(r.ship));
+    }).reverse();                           // newest rows are at the bottom of the sheet
+  }
+
+  function refreshCustomer(before) {
+    var p = people.get(open), had = sel.size, fresh = new Set();
+    if (p && before) p.recs.forEach(function (r) { if (before[r.id] !== r.sig) fresh.add(r.id); });
+    drawCustomer(fresh);
+    if (sel.size < had) say(plural(had - sel.size, 'selected item') + ' changed in the sheet and left this view');
+  }
+
+  function drawCustomer(fresh) {
+    var p = open && people.get(open);
+    $('blank').hidden = !!p;
+    $('cust').hidden = !p;
+    if (!p) {
+      if (open) blankSay('This customer is no longer in the sheet', 'The name was changed or removed. Search again.');
+      else if (loaded) blankSay('Open a customer', 'Search a name on the left to see their items.');
+      return;
+    }
+    shown = visible(p);
+    // Only what is on screen can be copied.
+    var ids = new Set(shown.filter(function (r) { return r.qty > 0; }).map(function (r) { return r.id; }));
+    sel.forEach(function (id) { if (!ids.has(id)) sel.delete(id); });
+
+    $('c-name').textContent = p.name;
+    var unpaid = p.recs.filter(function (r) { return r.open && (r.pay === '' || r.pay === 'INVOICED') && !/reject/i.test(r.get('joy')); })
+      .reduce(function (s, r) { return s + r.total; }, 0);
+    $('c-sum').innerHTML = (p.open ? '<strong>' + plural(p.open, 'item') + ' not shipped.</strong> ' : 'Nothing left to ship. ') +
+      (unpaid ? '<strong>' + peso(unpaid) + '</strong> not paid yet.' : p.open ? 'No unpaid items.' : '');
+
+    $('v-open').setAttribute('aria-pressed', view === 'open');
+    $('v-all').setAttribute('aria-pressed', view === 'all');
+    $('v-open').textContent = 'Not shipped ' + p.open;
+    $('v-all').textContent = 'Everything ' + p.recs.length;
+    drawFilter('pay', 'Payment status', fPay, PAY_ORDER, 'No status', p);
+    drawFilter('ship', 'Shipment tag', fShip, SHIP_ORDER, 'No tag', p);
+    $('f-clear').hidden = !fPay.size && !fShip.size;
+
+    var html = shown.map(rowHtml).join('') ||
+      '<li class="blank"><h2>No items here</h2><p>' + (fPay.size || fShip.size ? 'No item matches these filters. Clear them to see the rest.' : 'Everything is shipped or passed. Tap Everything to see the history.') + '</p></li>';
+    var box = $('rows');
+    if (box._html !== html) {
+      var f = document.activeElement, keep = f && box.contains(f) ? [f.closest('.row').dataset.i, f.tagName, f.closest('.row').dataset.id] : null, y = box.scrollTop;
+      box.innerHTML = html; box._html = html; box.scrollTop = y;
+      if (keep) {
+        var i = shown.findIndex(function (r) { return r.id === keep[2]; });
+        var el = i > -1 && box.children[i].querySelector(keep[1] === 'INPUT' ? 'input' : 'button');
+        if (el) el.focus({ preventScroll: true });
+      }
+    }
+    if (fresh) shown.forEach(function (r, i) { if (fresh.has(r.id)) box.children[i].classList.add('fresh'); });
+    drawPicked();
+  }
+
+  function tag(text, key, tone, none) { return key ? '<span class="tag ' + (tone[key] || '') + '">' + esc(text) + '</span>' : '<span class="tag none">' + none + '</span>'; }
+
+  function rowHtml(r, i) {
+    var g = r.get, off = !(r.qty > 0), isMore = more.has(r.id);
+    var meta = [g('batch') && (/^\d/.test(g('batch')) ? g('batch') + ' batch' : g('batch')), g('date'), g('seq') && 'Seq ' + g('seq'), g('by') && 'By ' + g('by'), g('inv') && 'Invoiced ' + g('inv')]
+      .filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
+    if (/reject/i.test(g('joy'))) meta += '<span class="tag hold">' + esc(g('joy')) + '</span>';
+    if (off) meta += '<span class="tag">Sold qty is 0, not copied</span>';
+    return '<li class="row' + (off ? ' off' : '') + '" data-i="' + i + '" data-id="' + esc(r.id) + '"><div class="row-top"><label class="cols">' +
+      '<input type="checkbox"' + (off ? ' disabled' : '') + '>' +
+      '<div class="c-item"><div class="item">' + esc(oneLine(g('item'))) + '</div><div class="meta">' + meta + '</div>' +
+      (g('notes') ? '<div class="note">' + esc(g('notes')) + '</div>' : '') + '</div>' +
+      '<div class="c-qty num qty">' + esc(g('qty')) + '</div>' +
+      '<div class="c-total num">' + peso(r.total) + (r.qty > 1 ? '<span class="each">' + peso(money(g('posted'))) + ' each</span>' : '') + '</div>' +
+      '<div class="c-pay">' + tag(g('pay'), r.pay, PAY_TONE, 'No status') + '</div>' +
+      '<div class="c-ship">' + tag(g('ship'), r.ship, SHIP_TONE, 'No tag') + (g('mod') ? '<span class="mod">' + esc(g('mod')) + '</span>' : '') + '</div>' +
+      '</label><button class="ico" type="button" aria-expanded="' + isMore + '" aria-label="All details of ' + esc(oneLine(g('item'))) + '" title="All details"><svg aria-hidden="true"><use href="#i-down"/></svg></button></div>' +
+      (isMore ? details(r) : '') + '</li>';
+  }
+
+  // Every column A to R with the sheet's own header. Cost (F, G, H) only shows here.
+  function details(r) {
+    var COST = { yen: 1, rate: 1, cost: 1 }, a = '', b = '';
+    COLS.forEach(function (c) {
+      var k = c[0], cell = '<div' + (k === 'notes' || k === 'item' ? ' class="wide"' : '') + '><dt>' + esc(oneLine(head[at[k]] || c[1])) + '</dt>' + (r.get(k) ? '<dd>' + esc(r.get(k)) : '<dd class="nil">Blank') + '</dd></div>';
+      if (COST[k]) b += cell; else a += cell;
+    });
+    return '<div class="more-info"><dl>' + a + '<div><dt>Sheet row</dt><dd>' + r.row + '</dd></div></dl><dl class="cost">' + b + '</dl></div>';
+  }
+
+  /* ---------- Filters ---------- */
+  function drawFilter(id, label, set, order, none, p) {
+    var counts = new Map(), field = id;
+    p.recs.forEach(function (r) { counts.set(r[field], (counts.get(r[field]) || 0) + 1); });
+    set.forEach(function (k) { if (!counts.has(k)) counts.set(k, 0); });
+    var rank = function (k) { var i = order.indexOf(k); return i < 0 ? 99 : i; };
+    var keys = Array.from(counts.keys()).sort(function (a, b) { return rank(a) - rank(b) || (a < b ? -1 : 1); });
+    var btn = $('f-' + id);
+    btn.className = set.size ? 'on' : '';
+    btn.innerHTML = esc(!set.size ? label : set.size === 1 ? Array.from(set)[0] || none : label + ' (' + set.size + ')') + '<svg aria-hidden="true"><use href="#i-down"/></svg>';
+    btn.setAttribute('aria-label', label + (set.size ? ', ' + set.size + ' picked' : ''));
+    var html = keys.map(function (k) { return '<label><input type="checkbox" value="' + esc(k) + '"><span>' + esc(k || none) + '</span><b>' + counts.get(k) + '</b></label>'; }).join('');
+    var m = $('m-' + id);
+    if (m._html !== html) { m.innerHTML = html; m._html = html; }
+    m.querySelectorAll('input').forEach(function (i) { i.checked = set.has(i.value); });
+  }
+  function closeMenus() { ['pay', 'ship'].forEach(function (k) { $('m-' + k).hidden = true; $('f-' + k).setAttribute('aria-expanded', 'false'); }); }
+  [['pay', fPay], ['ship', fShip]].forEach(function (x) {
+    var id = x[0], set = x[1];
+    $('f-' + id).addEventListener('click', function () {
+      var was = !$('m-' + id).hidden; closeMenus();
+      if (!was) { $('m-' + id).hidden = false; $('f-' + id).setAttribute('aria-expanded', 'true'); }
+    });
+    $('m-' + id).addEventListener('change', function (e) {
+      var k = e.target.value;
+      if (e.target.checked) set.add(k); else set.delete(k);
+      hush();
+      // Picking a tag that "Not shipped" hides switches to Everything, so the pick is never empty by surprise.
+      if (e.target.checked && (id === 'pay' ? k === 'PASSED' || k === 'JOYJOY' : k === 'SHIPPED')) view = 'all';
+      drawCustomer();
+    });
+  });
+  document.addEventListener('pointerdown', function (e) { if (!e.target.closest('.drop')) closeMenus(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var b = document.querySelector('.drop>button[aria-expanded="true"]');
+    if (b) { closeMenus(); b.focus(); }
+  });
+  $('f-clear').addEventListener('click', function () { fPay.clear(); fShip.clear(); drawCustomer(); });
+  $('v-open').addEventListener('click', function () { view = 'open'; drawCustomer(); });
+  $('v-all').addEventListener('click', function () { view = 'all'; drawCustomer(); });
+
+  /* ---------- Selecting ---------- */
+  $('rows').addEventListener('click', function (e) {
+    var li = e.target.closest('.row'); if (!li) return;
+    var r = shown[+li.dataset.i];
+    if (e.target.closest('button')) { if (more.has(r.id)) more.delete(r.id); else more.add(r.id); drawCustomer(); return; }
+    if (e.target.type !== 'checkbox') return;
+    var on = e.target.checked, i = +li.dataset.i, from = i;
+    var last = shown.findIndex(function (x) { return x.id === lastTick; });
+    if (e.shiftKey && last > -1) from = last;      // Shift + click picks everything in between
+    for (var k = Math.min(from, i); k <= Math.max(from, i); k++) if (shown[k].qty > 0) { if (on) sel.add(shown[k].id); else sel.delete(shown[k].id); }
+    lastTick = r.id;
+    hush(); drawPicked();
+  });
+  $('all').addEventListener('change', function () {
+    var on = this.checked;
+    shown.forEach(function (r) { if (r.qty > 0) { if (on) sel.add(r.id); else sel.delete(r.id); } });
+    hush(); drawPicked();
+  });
+  function picked() { return shown.filter(function (r) { return sel.has(r.id); }); }
+  var said = 0;
+  function drawPicked() {
+    var rows = $('rows').children;
+    shown.forEach(function (r, i) { var on = sel.has(r.id); rows[i].classList.toggle('sel', on); rows[i].querySelector('input').checked = on; });
+    var can = shown.filter(function (r) { return r.qty > 0; }).length, n = sel.size;
+    $('all').checked = n > 0 && n === can; $('all').indeterminate = n > 0 && n < can; $('all').disabled = !can;
+    $('shown').textContent = plural(shown.length, 'item') + ' shown';
+    $('copy-items').disabled = !n;
+    if (said) return;
+    var pc = picked().reduce(function (s, r) { return s + r.qty; }, 0), sum = picked().reduce(function (s, r) { return s + r.total; }, 0);
+    $('picked').innerHTML = n ? '<b>' + plural(n, 'item') + ' selected</b><span>Total qty ' + pc + ', ' + peso(sum) + '</span>' : '<b>Tap items to select them</b><span>Shift + click picks a range</span>';
+  }
+  function hush() { clearTimeout(said); said = 0; }
+  function say(msg, sub) {
+    clearTimeout(said);
+    $('picked').innerHTML = '<b>' + esc(msg) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '');
+    said = setTimeout(function () { said = 0; if (open && people.get(open)) drawPicked(); }, 4000);
+  }
+
+  /* ---------- Copying ----------
+     Items go out as "name <tab> qty", the same as cells copied from the sheet. That is the one format
+     both order boxes (GCash receipts and Delivery slip) turn into item rows with the right quantity. */
+  function itemsText() { return picked().map(function (r) { return oneLine(r.get('item')) + '\t' + r.qty; }).join('\n'); }
+
+  function copy(text) {
+    var old = function () {
+      var t = document.createElement('textarea'), was = document.activeElement;
+      t.value = text; t.style.cssText = 'position:fixed;top:-999px'; document.body.appendChild(t); t.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      t.remove(); if (was) was.focus({ preventScroll: true });
+      return ok ? Promise.resolve() : Promise.reject();
+    };
+    return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(text).catch(old) : old();
+  }
+  function done(btn, label, sub) {
+    var s = btn.querySelector('span'), base = btn.dataset.base || (btn.dataset.base = s.textContent);
+    btn.classList.add('done'); s.textContent = 'Copied';
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function () { btn.classList.remove('done'); s.textContent = base; }, 1600);
+    say(label, sub);
+  }
+  function failCopy() { say('The browser blocked the copy', 'Click the page once, then try again'); }
+  $('copy-name').addEventListener('click', function () {
+    var b = this, n = people.get(open).name;
+    copy(n).then(function () { done(b, 'Name copied', 'Paste it in Buyer name or Name'); }, failCopy);
+  });
+  $('copy-items').addEventListener('click', function () {
+    var b = this, n = sel.size;
+    copy(itemsText()).then(function () { done(b, plural(n, 'item') + ' copied', 'Paste in the order box of GCash or Delivery slip'); }, failCopy);
+  });
+
+  /* ================= Connect form ================= */
+  function showSetup(on) {
+    $('setup').hidden = !on; $('garage').hidden = on;
+    app.classList.toggle('needs-setup', on);
+    $('set-cancel').hidden = !ready();
+    if (on) { $('set-url').value = conf.url; $('set-key').value = conf.key; $('set-err').textContent = ''; }
+  }
+  $('sync-set').addEventListener('click', function () { showSetup(true); $('set-url').focus(); });
+  $('set-cancel').addEventListener('click', function () { showSetup(false); });
+  $('setup').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var url = $('set-url').value.trim(), key = $('set-key').value.trim();
+    if (!URL_RE.test(url)) { $('set-err').textContent = 'The URL should start with https://script.google.com and end in /exec.'; $('set-url').focus(); return; }
+    if (!key) { $('set-err').textContent = 'Type the key too.'; $('set-key').focus(); return; }
+    connect({ url: url, key: key });
+    try { localStorage.setItem(SYNC_STORE, JSON.stringify(conf)); } catch (err) {}
+  });
+  function connect(c) {
+    conf = c; epoch++; busy = false; fails = 0; failMsg = ''; lastOk = 0; loaded = false;
+    hashes = []; blocks = []; people = new Map(); sorted = []; open = null; app.classList.remove('has-customer');
+    showSetup(false); drawCustomer(); drawPeople(); start();
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'hwSlip.theme') { if (e.newValue) document.documentElement.setAttribute('data-theme', e.newValue); else document.documentElement.removeAttribute('data-theme'); }
+    if (e.key === SYNC_STORE) { var c = loadConf(); if (c.url && (c.url !== conf.url || c.key !== conf.key)) connect(c); }
+  });
+
+  function start() {
+    if (!ready()) { showSetup(true); showSync(); return; }
+    blankSay('Loading the sheet', 'The first load takes a few seconds. After that it stays live.');
+    sync();
+  }
+  start();
+})();
+</script>
+</body>
+</html>

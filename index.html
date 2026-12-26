@@ -22,7 +22,7 @@
     --fg:#EEF2FF; --fg-dim:#9AA6CE; --fg-faint:#6B79A8;
 
     /* One color per tool, from the tools' own palette */
-    --c-slip:#F8500A; --c-gcash:#2A6FEE; --c-labels:#3FDCA0; --c-invoice:#FFC42E; --c-inventory:#A99BFF;
+    --c-slip:#F8500A; --c-gcash:#2A6FEE; --c-labels:#3FDCA0; --c-invoice:#FFC42E; --c-inventory:#A99BFF; --c-customers:#35C9E8;
     --tool:var(--c-slip);
 
     /* Stage (behind the tools, and the GCash setup card) */
@@ -110,6 +110,7 @@
   .tab[data-tool="labels"]    { --c:var(--c-labels); }
   .tab[data-tool="invoice"]   { --c:var(--c-invoice); }
   .tab[data-tool="inventory"] { --c:var(--c-inventory); }
+  .tab[data-tool="customers"] { --c:var(--c-customers); }
 
   .tab:hover { color:var(--fg); }
   .tab:not([aria-selected="true"]):hover { background:rgba(238,242,255,0.04); }
@@ -301,6 +302,10 @@
         <span class="chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></span>
         <span class="label">Item inventory</span><span class="short" aria-hidden="true">Inventory</span><kbd aria-hidden="true">⌥5</kbd>
       </button>
+      <button class="tab" role="tab" id="tab-customers" data-tool="customers" aria-controls="panel-customers" aria-selected="false" tabindex="-1" aria-label="Customers">
+        <span class="chip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="8" r="3.5"/><path d="M3 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18.500 14.800c1.600.9 2.500 2.700 2.500 5.200"/></svg></span>
+        <span class="label">Customers</span><span class="short" aria-hidden="true">Customers</span><kbd aria-hidden="true">⌥6</kbd>
+      </button>
     </nav>
 
     <div class="side-foot">
@@ -353,6 +358,7 @@
     <section class="panel" id="panel-labels" role="tabpanel" aria-labelledby="tab-labels"></section>
     <section class="panel" id="panel-invoice" role="tabpanel" aria-labelledby="tab-invoice"></section>
     <section class="panel" id="panel-inventory" role="tabpanel" aria-labelledby="tab-inventory"></section>
+    <section class="panel" id="panel-customers" role="tabpanel" aria-labelledby="tab-customers"></section>
   </main>
 </div>
 
@@ -365,9 +371,10 @@
     gcash:     { name: 'GCash receipts',  external: true },
     labels:    { name: 'Shipping labels', src: 'labels/' },
     invoice:   { name: 'Invoices',        src: 'invoice/' },
-    inventory: { name: 'Item inventory',  src: 'inventory/' }
+    inventory: { name: 'Item inventory',  src: 'inventory/' },
+    customers: { name: 'Customers',       src: 'customers/' }
   };
-  var ORDER = ['slip', 'gcash', 'labels', 'invoice', 'inventory'];
+  var ORDER = ['slip', 'gcash', 'labels', 'invoice', 'inventory', 'customers'];
   var K = { last: 'hwWorkspace.tool', collapsed: 'hwWorkspace.collapsed', gcash: 'hwWorkspace.gcashUrl', theme: 'hwSlip.theme' };
 
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -448,7 +455,7 @@
     return f;
   }
 
-  // Same-site tools: let ⌥1 to ⌥5 work even while typing inside a tool.
+  // Same-site tools: let ⌥1 to ⌥6 work even while typing inside a tool.
   function hookFrame(f) {
     try {
       var w = f.contentWindow;
@@ -581,10 +588,10 @@
     if (n) { e.preventDefault(); select(n, { focus: true }); }
   });
 
-  // ⌥1 to ⌥5 (Alt on Windows). Uses e.code, since ⌥1 types "¡" on a Mac.
+  // ⌥1 to ⌥6 (Alt on Windows). Uses e.code, since ⌥1 types "¡" on a Mac.
   function onKey(e) {
     if (!e.altKey || e.ctrlKey || e.metaKey) return;
-    var m = /^Digit([1-5])$/.exec(e.code || '');
+    var m = /^Digit([1-6])$/.exec(e.code || '');
     if (!m) return;
     e.preventDefault(); e.stopPropagation();
     select(ORDER[+m[1] - 1]);
@@ -628,7 +635,7 @@
     if (e.key !== K.theme) return;
     var th = e.newValue;
     if (th) root.setAttribute('data-theme', th); else root.removeAttribute('data-theme');
-    ['slip', 'labels'].forEach(function (id) {
+    ['slip', 'labels', 'customers'].forEach(function (id) {
       var f = frames[id];
       try { if (f && th) f.contentDocument.documentElement.setAttribute('data-theme', th); } catch (err) {}
     });
