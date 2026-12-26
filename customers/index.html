@@ -25,14 +25,10 @@
   --paper:#F5F7FF; --card:#FFFFFF; --sunk:#ECEFFA;
   --ink:#0D1436; --ink-2:#3E4A78; --ink-3:#5E6A96;
   --rule:#E1E6F5; --rule-2:#C3CAE2;
-  --accent:#F8500A; --accent-ink:#B83602; --accent-soft:#FFE8DA;
   --mark:#FFF3D3; --mark-line:#FFC42E;
   --roof-a:#2A6FEE; --roof-b:#8A2BD6;
   --floor:#0D1436; --floor-ink:#EEF2FF; --floor-dim:#A9B4DA; --floor-line:#39467C;
-  --good:#1A6E56; --good-soft:#DBF0E7;
-  --ship:#1D4FC4; --ship-soft:#E0E9FD;
-  --hold:#7A3A00; --hold-soft:#FFEBCB;
-  --inv:#5B3FC9;  --inv-soft:#ECE8FF;
+  --ship-soft:#E0E9FD;
   --bad:#C0261B;
   --cond:'Saira Condensed','Arial Narrow',sans-serif;
   --sans:'Archivo','Helvetica Neue',sans-serif;
@@ -44,12 +40,9 @@
     --paper:#050A1E; --card:#101838; --sunk:#182248;
     --ink:#EEF2FF; --ink-2:#B4BEE0; --ink-3:#93A0CC;
     --rule:#202B57; --rule-2:#3A4A84;
-    --accent:#FF9A16; --accent-ink:#FFB04A; --accent-soft:#352A2C;
     --mark:#2C2A33; --mark-line:#FFC42E;
     --roof-a:#5B8CFF; --roof-b:#A65CF0;
-    --floor:#1B2550;
-    --good:#5FE0B0; --good-soft:#0F2F2C; --ship:#9DBBFF; --ship-soft:#16295F;
-    --hold:#FFCB85; --hold-soft:#33261A; --inv:#C0B4FF; --inv-soft:#251F55; --bad:#FF8A80;
+    --floor:#1B2550; --ship-soft:#16295F; --bad:#FF8A80;
     color-scheme:dark;
   }
 }
@@ -57,12 +50,9 @@
   --paper:#050A1E; --card:#101838; --sunk:#182248;
   --ink:#EEF2FF; --ink-2:#B4BEE0; --ink-3:#93A0CC;
   --rule:#202B57; --rule-2:#3A4A84;
-  --accent:#FF9A16; --accent-ink:#FFB04A; --accent-soft:#352A2C;
   --mark:#2C2A33; --mark-line:#FFC42E;
   --roof-a:#5B8CFF; --roof-b:#A65CF0;
-  --floor:#1B2550;
-  --good:#5FE0B0; --good-soft:#0F2F2C; --ship:#9DBBFF; --ship-soft:#16295F;
-  --hold:#FFCB85; --hold-soft:#33261A; --inv:#C0B4FF; --inv-soft:#251F55; --bad:#FF8A80;
+  --floor:#1B2550; --ship-soft:#16295F; --bad:#FF8A80;
   color-scheme:dark;
 }
 
@@ -170,7 +160,7 @@ ul{list-style:none}
 @keyframes open{from{opacity:0;transform:scale(.96)}}
 .menu label{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 10px;border-radius:9px;cursor:pointer;font-size:14px}
 .menu label:hover{background:var(--sunk)}
-.menu label span{flex:1}
+.menu label>span{flex:1}
 .menu label b{font-weight:500;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .clear{height:38px;padding:0 8px;border:0;background:none;font-size:14px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
 .clear:hover{color:var(--ink)}
@@ -203,17 +193,25 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
 .meta{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:3px;font-size:13px;color:var(--ink-3)}
 .note{margin-top:5px;font-size:13px;color:var(--ink-2);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .row .qty{font-weight:700}
-.each,.mod{display:block;margin-top:3px;font-size:13px;font-weight:400;color:var(--ink-3)}
+.mod{margin-top:5px}
+.each{display:block;margin-top:3px;font-size:13px;font-weight:400;color:var(--ink-3)}
 .tag{
   display:inline-block;max-width:100%;padding:2px 9px;border-radius:11px;font-size:12.5px;font-weight:600;line-height:18px;
   background:var(--sunk);color:var(--ink-2);overflow-wrap:anywhere;
 }
 .tag.none{padding-inline:0;background:none;font-weight:400;color:var(--ink-3)}
-.tag.good{background:var(--good-soft);color:var(--good)}
-.tag.ship{background:var(--ship-soft);color:var(--ship)}
-.tag.hold{background:var(--hold-soft);color:var(--hold)}
-.tag.inv{background:var(--inv-soft);color:var(--inv)}
-.tag.go{background:var(--accent-soft);color:var(--accent-ink)}
+/* Same colors as the dropdown chips in the sheet, in light and dark mode.
+   Same list as the Customer Tagger. */
+.t-gray{background:#E8EAED;color:#3C4043}
+.t-red{background:#B10202;color:#FFCFC9}
+.t-pink{background:#FFCFC9;color:#B10202}
+.t-green{background:#D4EDBC;color:#11734B}
+.t-blue{background:#BFE1F6;color:#0A53A8}
+.t-yellow{background:#FFE5A0;color:#473821}
+.t-slate{background:#C6DBE1;color:#215A6C}
+.t-peach{background:#FFC8AA;color:#753800}
+/* Notes from this page, not tags from the sheet */
+.tag.flag{padding-block:1px;border:1px dashed var(--ink-3);background:none;color:var(--ink-2)}
 .row .ico{margin-top:5px}
 .row .ico svg{transition:transform .18s var(--ease)}
 .row .ico[aria-expanded="true"] svg{transform:rotate(180deg)}
@@ -435,9 +433,13 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
   }
   var PAY_ORDER = ['', 'INVOICED', 'SEMI-PAID', 'PAID-HOLD', 'PAID', 'PASSED', 'JOYJOY'];
   var SHIP_ORDER = ['', 'HOLD', 'TO SHIP', 'TO BE PRINTED', 'SHIPPED'];
-  var PAY_TONE = { 'INVOICED': 'inv', 'SEMI-PAID': 'hold', 'PAID-HOLD': 'hold', 'PAID': 'good' };
-  var SHIP_TONE = { 'HOLD': 'hold', 'TO SHIP': 'go', 'TO BE PRINTED': 'go', 'SHIPPED': 'ship' };
-
+  // Google does not let scripts read chip colors, so they are listed here. If a chip color changes
+  // in the sheet, change it here too. Anything not listed (MOD, typed tags) is gray, same as the sheet.
+  var TONES = {
+    'PAID': 'green', 'PAID-HOLD': 'blue', 'SEMI-PAID': 'yellow', 'INVOICED': 'gray', 'TO PAY': 'gray',
+    'PASSED': 'red', 'JOYJOY': 'red', 'DELETED MINE': 'pink',
+    'SHIPPED': 'green', 'TO SHIP': 'peach', 'TO BE PRINTED': 'slate', 'HOLD': 'gray'
+  };
   /* ================= Data from the sheet ================= */
   var head = [], hashes = [], blocks = [], first = 2, size = 500;
   var people = new Map();     // folded name -> { key, name, recs, open, last }
@@ -701,23 +703,21 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
     if (fresh) shown.forEach(function (r, i) { if (fresh.has(r.id)) box.children[i].classList.add('fresh'); });
     drawPicked();
   }
-
-  function tag(text, key, tone, none) { return key ? '<span class="tag ' + (tone[key] || '') + '">' + esc(text) + '</span>' : '<span class="tag none">' + none + '</span>'; }
-
+  function tag(text, key, none) { return key ? '<span class="tag t-' + (TONES[key] || 'gray') + '">' + esc(text) + '</span>' : '<span class="tag none">' + none + '</span>'; }
   function rowHtml(r, i) {
     var g = r.get, off = !(r.qty > 0), isMore = more.has(r.id);
     var meta = [g('batch') && (/^\d/.test(g('batch')) ? g('batch') + ' batch' : g('batch')), g('date'), g('seq') && 'Seq ' + g('seq'), g('by') && 'By ' + g('by'), g('inv') && 'Invoiced ' + g('inv')]
       .filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('');
-    if (/reject/i.test(g('joy'))) meta += '<span class="tag hold">' + esc(g('joy')) + '</span>';
-    if (off) meta += '<span class="tag">Sold qty is 0, not copied</span>';
+    if (/reject/i.test(g('joy'))) meta += '<span class="tag flag">' + esc(g('joy')) + '</span>';
+    if (off) meta += '<span class="tag flag">Sold qty is 0, not copied</span>';
     return '<li class="row' + (off ? ' off' : '') + '" data-i="' + i + '" data-id="' + esc(r.id) + '"><div class="row-top"><label class="cols">' +
       '<input type="checkbox"' + (off ? ' disabled' : '') + '>' +
       '<div class="c-item"><div class="item">' + esc(oneLine(g('item'))) + '</div><div class="meta">' + meta + '</div>' +
       (g('notes') ? '<div class="note">' + esc(g('notes')) + '</div>' : '') + '</div>' +
       '<div class="c-qty num qty">' + esc(g('qty')) + '</div>' +
       '<div class="c-total num">' + peso(r.total) + (r.qty > 1 ? '<span class="each">' + peso(money(g('posted'))) + ' each</span>' : '') + '</div>' +
-      '<div class="c-pay">' + tag(g('pay'), r.pay, PAY_TONE, 'No status') + '</div>' +
-      '<div class="c-ship">' + tag(g('ship'), r.ship, SHIP_TONE, 'No tag') + (g('mod') ? '<span class="mod">' + esc(g('mod')) + '</span>' : '') + '</div>' +
+      '<div class="c-pay">' + tag(g('pay'), r.pay, 'No status') + '</div>' +
+      '<div class="c-ship">' + tag(g('ship'), r.ship, 'No tag') + (g('mod') ? '<div class="mod">' + tag(g('mod'), 'MOD') + '</div>' : '') + '</div>' +
       '</label><button class="ico" type="button" aria-expanded="' + isMore + '" aria-label="All details of ' + esc(oneLine(g('item'))) + '" title="All details"><svg aria-hidden="true"><use href="#i-down"/></svg></button></div>' +
       (isMore ? details(r) : '') + '</li>';
   }
@@ -743,7 +743,7 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
     btn.className = set.size ? 'on' : '';
     btn.innerHTML = esc(!set.size ? label : set.size === 1 ? Array.from(set)[0] || none : label + ' (' + set.size + ')') + '<svg aria-hidden="true"><use href="#i-down"/></svg>';
     btn.setAttribute('aria-label', label + (set.size ? ', ' + set.size + ' picked' : ''));
-    var html = keys.map(function (k) { return '<label><input type="checkbox" value="' + esc(k) + '"><span>' + esc(k || none) + '</span><b>' + counts.get(k) + '</b></label>'; }).join('');
+    var html = keys.map(function (k) { return '<label><input type="checkbox" value="' + esc(k) + '"><span>' + tag(k, k, none) + '</span><b>' + counts.get(k) + '</b></label>'; }).join('');
     var m = $('m-' + id);
     if (m._html !== html) { m.innerHTML = html; m._html = html; }
     m.querySelectorAll('input').forEach(function (i) { i.checked = set.has(i.value); });
