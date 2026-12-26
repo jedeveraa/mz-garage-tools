@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F5F7FF" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#050A1E" media="(prefers-color-scheme:dark)">
 <title>HW Customers</title>
 <link rel="icon" href="../inventory/assets/mz-garage-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,7 +13,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Saira+Condensed:wght@600;700&display=swap">
 <script>
   // Same saved theme as the slip builder and labels page, set before paint.
-  try { var th = localStorage.getItem('hwSlip.theme'); if (th) document.documentElement.setAttribute('data-theme', th); } catch (e) {}
+  function paintTheme(th) {
+    var root = document.documentElement;
+    if (th) root.setAttribute('data-theme', th); else root.removeAttribute('data-theme');
+    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+      m.content = (th ? th === 'dark' : /dark/.test(m.media)) ? '#050A1E' : '#F5F7FF';
+    });
+  }
+  try { paintTheme(localStorage.getItem('hwSlip.theme')); } catch (e) {}
   if (window.self !== window.top) document.documentElement.classList.add('is-framed');
 </script>
 <style>
@@ -24,7 +33,7 @@
 :root{
   --paper:#F5F7FF; --card:#FFFFFF; --sunk:#ECEFFA;
   --ink:#0D1436; --ink-2:#3E4A78; --ink-3:#5E6A96;
-  --rule:#E1E6F5; --rule-2:#C3CAE2;
+  --rule:#E1E6F5; --rule-2:#C3CAE2; --edge:#7986B4;
   --mark:#FFF3D3; --mark-line:#FFC42E;
   --roof-a:#2A6FEE; --roof-b:#8A2BD6;
   --floor:#0D1436; --floor-ink:#EEF2FF; --floor-dim:#A9B4DA; --floor-line:#39467C;
@@ -39,7 +48,7 @@
   :root:not([data-theme="light"]){
     --paper:#050A1E; --card:#101838; --sunk:#182248;
     --ink:#EEF2FF; --ink-2:#B4BEE0; --ink-3:#93A0CC;
-    --rule:#202B57; --rule-2:#3A4A84;
+    --rule:#202B57; --rule-2:#3A4A84; --edge:#6A7BBD;
     --mark:#2C2A33; --mark-line:#FFC42E;
     --roof-a:#5B8CFF; --roof-b:#A65CF0;
     --floor:#1B2550; --ship-soft:#16295F; --bad:#FF8A80;
@@ -49,7 +58,7 @@
 :root[data-theme="dark"]{
   --paper:#050A1E; --card:#101838; --sunk:#182248;
   --ink:#EEF2FF; --ink-2:#B4BEE0; --ink-3:#93A0CC;
-  --rule:#202B57; --rule-2:#3A4A84;
+  --rule:#202B57; --rule-2:#3A4A84; --edge:#6A7BBD;
   --mark:#2C2A33; --mark-line:#FFC42E;
   --roof-a:#5B8CFF; --roof-b:#A65CF0;
   --floor:#1B2550; --ship-soft:#16295F; --bad:#FF8A80;
@@ -71,7 +80,7 @@ ul{list-style:none}
 :focus-visible{outline:2px solid var(--roof-a);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-.app{display:grid;grid-template-columns:304px minmax(0,1fr);height:100vh;height:100dvh}
+.app{display:grid;grid-template-columns:304px minmax(0,1fr);height:100vh;height:100dvh;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
 
 /* ---------- Left: find a customer ---------- */
 .find{display:flex;flex-direction:column;min-height:0;padding:22px 0 0 20px}
@@ -94,9 +103,9 @@ ul{list-style:none}
 .search button svg{position:static;width:16px;height:16px}
 .find-head{display:flex;justify-content:space-between;gap:12px;padding:16px 12px 6px 14px;font-size:13px;color:var(--ink-3)}
 
-.people{flex:1;min-height:0;overflow-y:auto;padding:0 4px 16px 0;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
+.people{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 4px 16px 0;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
 .person{
-  display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:8px 10px 8px 14px;
+  position:relative;touch-action:manipulation;display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:8px 10px 8px 14px;
   border-radius:10px;cursor:pointer;
 }
 .person:hover,.person.is-at{background:var(--sunk)}
@@ -142,6 +151,7 @@ ul{list-style:none}
 .seg{display:flex;padding:3px;border-radius:19px;background:var(--sunk)}
 .seg button{height:32px;padding:0 14px;border:0;border-radius:16px;background:none;color:var(--ink-2);font-size:14px;font-weight:500;white-space:nowrap}
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(13,20,54,.16)}
+@media (hover:hover){.seg button:hover{color:var(--ink)}.seg button[aria-pressed="false"]:hover{background:color-mix(in srgb,var(--card) 60%,transparent)}}
 .drop{position:relative}
 .drop>button{
   display:flex;align-items:center;gap:7px;height:38px;padding:0 12px 0 15px;border:1px solid var(--rule-2);border-radius:19px;
@@ -152,7 +162,7 @@ ul{list-style:none}
 .drop>button svg{width:14px;height:14px;transition:transform .16s var(--ease)}
 .drop>button[aria-expanded="true"] svg{transform:rotate(180deg)}
 .menu{
-  position:absolute;left:0;top:44px;z-index:20;min-width:232px;max-height:340px;overflow-y:auto;padding:6px;
+  position:absolute;left:0;top:44px;z-index:20;min-width:232px;max-height:340px;overflow-y:auto;overscroll-behavior:contain;padding:6px;
   background:var(--card);border:1px solid var(--rule-2);border-radius:14px;
   box-shadow:0 18px 40px -16px rgba(5,10,30,.42);
   transform-origin:20px 0;animation:open .15s var(--ease);
@@ -166,7 +176,7 @@ ul{list-style:none}
 .clear:hover{color:var(--ink)}
 
 input[type=checkbox]{
-  appearance:none;flex:none;width:20px;height:20px;margin:0;border:1.5px solid var(--rule-2);border-radius:6px;background:var(--card);
+  appearance:none;flex:none;width:20px;height:20px;margin:0;border:1.5px solid var(--edge);border-radius:6px;background:var(--card);
   display:grid;place-items:center;cursor:pointer;
 }
 input[type=checkbox]::after{content:"";width:10px;height:6px;margin-top:-2px;border:solid #0D1436;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg);opacity:0}
@@ -177,14 +187,16 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
 
 /* Table: head and rows share one grid */
 .cols{display:grid;grid-template-columns:20px minmax(0,1fr) 40px 88px 104px 104px;column-gap:14px;align-items:start}
-.thead{overflow:hidden auto;scrollbar-width:thin;scrollbar-gutter:stable;display:flex;flex:none;align-items:center;padding:8px 8px 8px 20px;border-block:1px solid var(--rule);font-size:13px;color:var(--ink-3)}
+.thead{overflow:hidden auto;scrollbar-width:thin;scrollbar-gutter:stable;display:flex;flex:none;align-items:center;padding:0 8px 0 20px;border-block:1px solid var(--rule);font-size:13px;color:var(--ink-3)}
 .thead .cols{flex:1;align-items:center}
 .thead .gap{width:36px}
+.pick-all{position:relative;grid-column:1/3;display:flex;align-items:center;gap:14px;min-height:40px;cursor:pointer;touch-action:manipulation}
+.pick-all:hover{color:var(--ink)}
 .num{text-align:right;font-variant-numeric:tabular-nums}
-.rows{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
-.row{border-bottom:1px solid var(--rule)}
+.rows{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
+.row{position:relative;border-bottom:1px solid var(--rule)}
 .row-top{display:flex;align-items:flex-start;padding:0 8px 0 0}
-.row label{flex:1;min-width:0;padding:13px 0 13px 20px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.row label{flex:1;min-width:0;padding:13px 0 13px 20px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .row.off label{cursor:default}
 .row label>input{margin-top:1px}
 @media (hover:hover){.row:not(.sel):not(.off) .row-top:hover{background:color-mix(in srgb,var(--sunk) 55%,transparent)}}
@@ -230,6 +242,7 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
 .blank img{width:132px;height:auto;margin-bottom:10px}
 .blank h2{font-family:var(--cond);font-size:28px;line-height:1.1;font-weight:700}
 .blank p{max-width:42ch;color:var(--ink-2)}
+.blank .clear{display:none}
 
 /* The floor: copy bar */
 .floor{display:flex;align-items:center;gap:10px;min-height:68px;padding:11px 14px 11px 20px;background:var(--floor);color:var(--floor-ink)}
@@ -249,19 +262,25 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
 .btn.done{background:#3FDCA0;color:#0D1436;box-shadow:none}
 .floor :focus-visible{outline-color:#fff}
 
+.mouse{display:none}
+@media (hover:hover) and (pointer:fine){.floor p .mouse{display:inline}}
+
 /* ---------- Connect form ---------- */
 .setup{width:100%;max-width:440px;margin:auto;padding:28px;background:var(--card);border:1px solid var(--rule);border-radius:16px}
 .setup h2{font-family:var(--cond);font-size:28px;font-weight:700;line-height:1.1}
 .setup p{margin:8px 0 18px;color:var(--ink-2)}
-.setup label{display:block;margin:0 0 14px;font-size:14px;font-weight:600}
+.setup .field{margin:0 0 16px}
+.setup label{display:block;font-size:14px;font-weight:600}
 .setup input{display:block;width:100%;height:46px;margin-top:6px;padding:0 14px;border:1px solid var(--rule-2);border-radius:10px;background:var(--paper);font-size:16px;font-weight:400}
-.setup .err{min-height:21px;margin:0 0 10px;font-size:14px;color:var(--bad)}
-.setup div{display:flex;gap:8px}
+.setup input[aria-invalid="true"]{border-color:var(--bad)}
+.setup .err{margin:6px 0 0;font-size:14px;color:var(--bad)}
+.setup .err:empty{display:none}
+.setup .acts{display:flex;gap:8px}
 .setup .btn.line{color:var(--ink-2);box-shadow:none}
 
 /* Width of the right side, not the window: the workspace rail takes space too */
 @container stage (max-width:690px){
-  .thead .cols>:nth-child(n+3){display:none}
+  .thead .cols>:nth-child(n+2){display:none}
   .thead .cols{grid-template-columns:20px 1fr}
   .row .cols{grid-template-columns:20px 34px minmax(0,1fr) auto;column-gap:12px}
   .row .cols>.c-item{grid-column:2/4;grid-row:1}
@@ -274,8 +293,10 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
 }
 @media (max-width:760px){
   .app{grid-template-columns:minmax(0,1fr)}
-  .find{padding:16px 12px 0 16px}
-  .stage{display:none;padding:10px 0 0}
+  .find{padding:max(16px,env(safe-area-inset-top)) 12px 0 16px}
+  .sync{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .stage{display:none;padding:max(10px,env(safe-area-inset-top)) 0 0}
+  .has-customer .blank .clear{display:block}
   .has-customer .find{display:none}
   .has-customer .stage,.needs-setup .stage{display:flex}
   .needs-setup .find{display:none}
@@ -288,9 +309,10 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
   .floor{flex-wrap:wrap;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
   .floor p{flex-basis:100%}
   .floor .btn{flex:1;padding:0 10px}
-  #m-ship{left:auto;right:0;transform-origin:calc(100% - 20px) 0}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+  .row.fresh:not(.sel){animation:none;background:var(--ship-soft)}   /* no glow, so the changed row just stays tinted for a moment */
+}
 </style>
 </head>
 <body>
@@ -304,23 +326,27 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
   <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></symbol>
 </svg>
 
+<p class="sr" id="sync-say" role="status"></p>
 <div class="app" id="app">
   <section class="find" aria-label="Find a customer">
     <div class="find-top">
-      <div class="title"><img src="../inventory/assets/mz-garage-logo.png" alt="MZ Garage"><h1>Customers</h1></div>
+      <div class="title"><img src="../inventory/assets/mz-garage-logo.png" alt="MZ Garage" width="38" height="38"><h1 id="title" tabindex="-1">Customers</h1></div>
       <div class="search">
         <svg aria-hidden="true"><use href="#i-search"/></svg>
-        <input id="q" type="search" placeholder="Search a name" autocomplete="off" spellcheck="false"
-               role="combobox" aria-expanded="true" aria-controls="people" aria-label="Search a customer name">
-        <button id="q-clear" type="button" aria-label="Clear search" hidden><svg><use href="#i-x"/></svg></button>
+        <input id="q" name="q" type="search" placeholder="Search a name…" autocomplete="off" spellcheck="false"
+               role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="people-list" aria-label="Search a customer name">
+        <button id="q-clear" type="button" aria-label="Clear search" hidden><svg aria-hidden="true"><use href="#i-x"/></svg></button>
       </div>
       <div class="find-head"><span id="find-label" aria-live="polite"></span><span>Not shipped</span></div>
     </div>
-    <div class="people" id="people" role="listbox" aria-label="Customers"></div>
+    <div class="people" id="people">
+      <div id="people-list" role="listbox" aria-label="Customers" translate="no"></div>
+      <p class="more" id="people-more" hidden></p>
+    </div>
     <div class="sync" id="sync">
-      <i aria-hidden="true"></i><p id="sync-text" role="status">Connecting</p>
-      <button class="ico" id="sync-now" type="button" aria-label="Check the sheet now" title="Check the sheet now"><svg><use href="#i-sync"/></svg></button>
-      <button class="ico" id="sync-set" type="button" aria-label="Sheet settings" title="Sheet settings"><svg><use href="#i-link"/></svg></button>
+      <i aria-hidden="true"></i><p id="sync-text">Connecting…</p>
+      <button class="ico" id="sync-now" type="button" aria-label="Check the sheet now" title="Check the sheet now"><svg aria-hidden="true"><use href="#i-sync"/></svg></button>
+      <button class="ico" id="sync-set" type="button" aria-label="Sheet settings" title="Sheet settings"><svg aria-hidden="true"><use href="#i-link"/></svg></button>
     </div>
   </section>
 
@@ -328,10 +354,9 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
     <form class="setup" id="setup" hidden novalidate>
       <h2>Connect the sheet</h2>
       <p>Use the same Web app URL and key as the Delivery slip. This browser keeps them.</p>
-      <label>Web app URL<input id="set-url" type="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
-      <label>Key<input id="set-key" type="password" autocomplete="off"></label>
-      <p class="err" id="set-err" role="alert"></p>
-      <div><button class="btn" type="submit">Save and connect</button><button class="btn line" type="button" id="set-cancel">Cancel</button></div>
+      <div class="field"><label for="set-url">Web app URL</label><input id="set-url" name="url" aria-describedby="err-url" type="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"><p class="err" id="err-url"></p></div>
+      <div class="field"><label for="set-key">Key</label><input id="set-key" name="key" aria-describedby="err-key" type="password" autocomplete="off"><p class="err" id="err-key"></p></div>
+      <div class="acts"><button class="btn" type="submit">Save and connect</button><button class="btn line" type="button" id="set-cancel">Cancel</button></div>
     </form>
 
     <div class="garage" id="garage">
@@ -342,28 +367,29 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
       </svg>
       <div class="walls">
         <div class="blank" id="blank">
-          <img src="../inventory/assets/mz-garage-logo.png" alt="">
+          <img src="../inventory/assets/mz-garage-logo.png" alt="" width="311" height="307">
           <h2 id="blank-h">Open a customer</h2>
           <p id="blank-p">Search a name on the left to see their items.</p>
+          <button class="clear" id="blank-back" type="button">Back to customers</button>
         </div>
         <div id="cust" hidden style="display:contents">
           <header class="who">
-            <button class="ico back" id="back" type="button" aria-label="Back to customers"><svg><use href="#i-back"/></svg></button>
-            <div class="who-text"><h2 id="c-name"></h2><p id="c-sum"></p></div>
+            <button class="ico back" id="back" type="button" aria-label="Back to customers"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+            <div class="who-text"><h2 id="c-name" tabindex="-1" translate="no"></h2><p id="c-sum"></p></div>
           </header>
           <div class="filters">
             <div class="seg" role="group" aria-label="Items to show">
               <button type="button" id="v-open">Not shipped</button><button type="button" id="v-all">Everything</button>
             </div>
-            <div class="drop"><button type="button" id="f-pay" aria-expanded="false"></button><div class="menu" id="m-pay" hidden></div></div>
-            <div class="drop"><button type="button" id="f-ship" aria-expanded="false"></button><div class="menu" id="m-ship" hidden></div></div>
+            <div class="drop"><button type="button" id="f-pay" aria-expanded="false" aria-controls="m-pay"></button><div class="menu" id="m-pay" role="group" aria-label="Payment status" hidden></div></div>
+            <div class="drop"><button type="button" id="f-ship" aria-expanded="false" aria-controls="m-ship"></button><div class="menu" id="m-ship" role="group" aria-label="Shipment tag" hidden></div></div>
             <button class="clear" id="f-clear" type="button" hidden>Clear filters</button>
           </div>
           <div class="thead">
-            <div class="cols"><input type="checkbox" id="all" aria-label="Select all items shown"><span id="shown"></span><span class="num">Qty</span><span class="num">Total</span><span>Payment</span><span>Shipment</span></div>
+            <div class="cols"><label class="pick-all"><input type="checkbox" id="all"><span><span class="sr">Select all, </span><span id="shown"></span></span></label><span class="num" aria-hidden="true">Qty</span><span class="num" aria-hidden="true">Total</span><span aria-hidden="true">Payment</span><span aria-hidden="true">Shipment</span></div>
             <span class="gap"></span>
           </div>
-          <ul class="rows" id="rows"></ul>
+          <ul class="rows" id="rows" translate="no"></ul>
           <div class="floor">
             <p aria-live="polite" id="picked"></p>
             <button class="btn line" id="copy-name" type="button"><svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copy name</span></button>
@@ -542,12 +568,14 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
     el.className = 'sync ' + (failMsg ? 'err' : !loaded && busy ? 'busy' : loaded ? 'live' : '');
     if (!ready()) t = 'Not connected';
     else if (failMsg) t = failMsg + (lastOk ? ' Showing data from ' + ago(lastOk) + '.' : '');
-    else if (!loaded) t = 'Loading the sheet';
+    else if (!loaded) t = 'Loading the sheet…';
     else t = 'Live, checked ' + ago(lastOk);
     if ($('sync-text').textContent !== t) $('sync-text').textContent = t;
+    // Screen readers hear a problem once, and once more when it is fixed. Not the "sec ago" text.
+    var s = $('sync-say'), now = failMsg || (s.textContent && loaded ? 'The sheet is live again.' : '');
+    if (s.textContent !== now) s.textContent = now;
   }
   setInterval(showSync, 5000);
-  $('sync-text').setAttribute('aria-live', 'off');
   function wake() { if (onScreen() && Date.now() - lastOk > 5000) sync(); }
   document.addEventListener('visibilitychange', wake);
   window.addEventListener('focus', wake);
@@ -585,17 +613,17 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
     hits = show.concat(close);
     if (active >= hits.length) active = -1;
     var html = show.map(person).join('');
-    if (full.length > show.length) html += '<p class="more">' + (full.length - show.length).toLocaleString('en-PH') + ' more. Type a name to narrow it down.</p>';
-    if (close.length) html += '<p class="sep">Similar spelling</p>' + close.map(function (p, i) { return person(p, show.length + i); }).join('');
-    if (loaded && !hits.length) html = '<p class="more">No customer matches "' + esc($('q').value.trim()) + '". Try fewer letters.</p>';
-    var box = $('people');
+    if (close.length) html += '<div role="group" aria-label="Similar spelling"><p class="sep" aria-hidden="true">Similar spelling</p>' + close.map(function (p, i) { return person(p, show.length + i); }).join('') + '</div>';
+    var box = $('people-list'), note = full.length > show.length ? (full.length - show.length).toLocaleString('en-PH') + ' more. Type a name to narrow it down.' :
+      loaded && !hits.length ? 'No customer matches “' + $('q').value.trim() + '”. Try fewer letters.' : '';
     if (box._html !== html) { box.innerHTML = html; box._html = html; }
+    $('people-more').textContent = note; $('people-more').hidden = !note;
     $('find-label').textContent = !loaded ? '' : words.length ? plural(full.length, 'customer') : 'Latest orders first';
     if (active > -1) $('q').setAttribute('aria-activedescendant', 'p' + active); else $('q').removeAttribute('aria-activedescendant');
 
     function person(p, i) {
       return '<div class="person' + (i === active ? ' is-at' : '') + '" role="option" id="p' + i + '" data-i="' + i + '" aria-selected="' + (p.key === open) + '"><span>' +
-        mark(p.name, words) + '</span><b' + (p.open ? '' : ' class="zero"') + '>' + p.open + '</b></div>';
+        mark(p.name, words) + '</span><b' + (p.open ? '' : ' class="zero"') + '>' + p.open + '<span class="sr"> not shipped</span></b></div>';
     }
   }
   function mark(name, words) {
@@ -636,16 +664,55 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
   /* ================= Right side: one customer ================= */
   var open = null, view = 'open', fPay = new Set(), fShip = new Set(), sel = new Set(), more = new Set(), lastTick = null, shown = [];
 
+  // The place (customer, view, filters) lives in the browser history and in this tab's storage, so Back
+  // and reload work. Not in the URL: a copied link would carry the customer's name.
+  var PLACE = 'hwCustomers.place';
+  function savePlace(push) {
+    var s = { hwc: 1, open: open, view: view, pay: Array.from(fPay), ship: Array.from(fShip) };
+    s.fromList = push ? !(history.state && history.state.open) : !!(open && history.state && history.state.fromList);
+    try { history[push ? 'pushState' : 'replaceState'](s, ''); } catch (e) {}
+    try { sessionStorage.setItem(PLACE, JSON.stringify(s)); } catch (e) {}
+  }
+  function setPlace(s) {
+    s = s && s.hwc ? s : {};
+    if ((s.open || null) !== open) { hush(); sel.clear(); more.clear(); lastTick = null; }
+    open = s.open || null; view = s.view === 'all' ? 'all' : 'open';
+    fPay.clear(); (s.pay || []).forEach(function (k) { fPay.add(k); });
+    fShip.clear(); (s.ship || []).forEach(function (k) { fShip.add(k); });
+    app.classList.toggle('has-customer', !!open);
+  }
+  window.addEventListener('popstate', function (e) {
+    var was = open;
+    setPlace(e.state); savePlace(); closeMenus(); drawPeople(); drawCustomer();
+    if (was !== open) landFocus(was);
+  });
+  // On the phone the list and the customer replace each other, so focus moves to the part that is now showing.
+  function landFocus(was) {
+    if (!window.matchMedia('(max-width:760px)').matches) return;
+    if (open) { $(people.get(open) ? 'c-name' : 'blank-back').focus({ preventScroll: true }); return; }
+    $('title').focus({ preventScroll: true });
+    var i = hits.findIndex(function (p) { return p.key === was; }), el = i > -1 && $('p' + i);
+    if (el) el.scrollIntoView({ block: 'nearest' });
+  }
+  function goList() {
+    if (history.state && history.state.fromList) { history.back(); return; }
+    var was = open;
+    setPlace(null); savePlace(); drawPeople(); drawCustomer(); landFocus(was);
+  }
+
   function blankSay(h, p) { $('blank-h').textContent = h; $('blank-p').textContent = p; }
   function openCustomer(key) {
-    if (key !== open) { hush(); sel.clear(); more.clear(); fPay.clear(); fShip.clear(); view = 'open'; lastTick = null; $('rows').scrollTop = 0; }
+    var moved = key !== open;
+    if (moved) { hush(); sel.clear(); more.clear(); fPay.clear(); fShip.clear(); view = 'open'; lastTick = null; $('rows').scrollTop = 0; }
     open = key;
     var p = people.get(key);
     if (p && !p.open) view = 'all';        // nothing left to ship: show the history, not an empty page
     app.classList.add('has-customer');
-    closeMenus(); drawPeople(); drawCustomer();
+    savePlace(moved);
+    closeMenus(); drawPeople(); drawCustomer(); landFocus();
   }
-  $('back').addEventListener('click', function () { open = null; app.classList.remove('has-customer'); drawCustomer(); drawPeople(); });
+  $('back').addEventListener('click', goList);
+  $('blank-back').addEventListener('click', goList);
 
   function visible(p) {
     return p.recs.filter(function (r) {
@@ -665,7 +732,7 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
     $('blank').hidden = !!p;
     $('cust').hidden = !p;
     if (!p) {
-      if (open) blankSay('This customer is no longer in the sheet', 'The name was changed or removed. Search again.');
+      if (open && loaded) blankSay('This customer is no longer in the sheet', 'The name was changed or removed. Search again.');
       else if (loaded) blankSay('Open a customer', 'Search a name on the left to see their items.');
       return;
     }
@@ -700,7 +767,11 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
         if (el) el.focus({ preventScroll: true });
       }
     }
-    if (fresh) shown.forEach(function (r, i) { if (fresh.has(r.id)) box.children[i].classList.add('fresh'); });
+    if (fresh) shown.forEach(function (r, i) {
+      if (!fresh.has(r.id)) return;
+      var li = box.children[i]; li.classList.add('fresh');
+      setTimeout(function () { li.classList.remove('fresh'); }, 4000);
+    });
     drawPicked();
   }
   function tag(text, key, none) { return key ? '<span class="tag t-' + (TONES[key] || 'gray') + '">' + esc(text) + '</span>' : '<span class="tag none">' + none + '</span>'; }
@@ -714,10 +785,10 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
       '<input type="checkbox"' + (off ? ' disabled' : '') + '>' +
       '<div class="c-item"><div class="item">' + esc(oneLine(g('item'))) + '</div><div class="meta">' + meta + '</div>' +
       (g('notes') ? '<div class="note">' + esc(g('notes')) + '</div>' : '') + '</div>' +
-      '<div class="c-qty num qty">' + esc(g('qty')) + '</div>' +
-      '<div class="c-total num">' + peso(r.total) + (r.qty > 1 ? '<span class="each">' + peso(money(g('posted'))) + ' each</span>' : '') + '</div>' +
-      '<div class="c-pay">' + tag(g('pay'), r.pay, 'No status') + '</div>' +
-      '<div class="c-ship">' + tag(g('ship'), r.ship, 'No tag') + (g('mod') ? '<div class="mod">' + tag(g('mod'), 'MOD') + '</div>' : '') + '</div>' +
+      '<div class="c-qty num qty"><span class="sr">Qty </span>' + esc(g('qty')) + '</div>' +
+      '<div class="c-total num"><span class="sr">Total </span>' + peso(r.total) + (r.qty > 1 ? '<span class="each">' + peso(money(g('posted'))) + ' each</span>' : '') + '</div>' +
+      '<div class="c-pay"><span class="sr">Payment </span>' + tag(g('pay'), r.pay, 'No status') + '</div>' +
+      '<div class="c-ship"><span class="sr">Shipment </span>' + tag(g('ship'), r.ship, 'No tag') + (g('mod') ? '<div class="mod">' + tag(g('mod'), 'MOD') + '</div>' : '') + '</div>' +
       '</label><button class="ico" type="button" aria-expanded="' + isMore + '" aria-label="All details of ' + esc(oneLine(g('item'))) + '" title="All details"><svg aria-hidden="true"><use href="#i-down"/></svg></button></div>' +
       (isMore ? details(r) : '') + '</li>';
   }
@@ -741,19 +812,23 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
     var keys = Array.from(counts.keys()).sort(function (a, b) { return rank(a) - rank(b) || (a < b ? -1 : 1); });
     var btn = $('f-' + id);
     btn.className = set.size ? 'on' : '';
-    btn.innerHTML = esc(!set.size ? label : set.size === 1 ? Array.from(set)[0] || none : label + ' (' + set.size + ')') + '<svg aria-hidden="true"><use href="#i-down"/></svg>';
-    btn.setAttribute('aria-label', label + (set.size ? ', ' + set.size + ' picked' : ''));
+    btn.innerHTML = (set.size === 1 ? '<span class="sr">' + label + ': </span>' + esc(Array.from(set)[0] || none) : esc(label + (set.size ? ' (' + set.size + ')' : ''))) + '<svg aria-hidden="true"><use href="#i-down"/></svg>';
     var html = keys.map(function (k) { return '<label><input type="checkbox" value="' + esc(k) + '"><span>' + tag(k, k, none) + '</span><b>' + counts.get(k) + '</b></label>'; }).join('');
     var m = $('m-' + id);
-    if (m._html !== html) { m.innerHTML = html; m._html = html; }
-    m.querySelectorAll('input').forEach(function (i) { i.checked = set.has(i.value); });
+    var f = m.contains(document.activeElement) ? document.activeElement.value : null;
+    if (m._html !== html) { m.innerHTML = html; m._html = html; } else f = null;
+    m.querySelectorAll('input').forEach(function (i) { i.checked = set.has(i.value); if (f === i.value) i.focus({ preventScroll: true }); });
   }
   function closeMenus() { ['pay', 'ship'].forEach(function (k) { $('m-' + k).hidden = true; $('f-' + k).setAttribute('aria-expanded', 'false'); }); }
   [['pay', fPay], ['ship', fShip]].forEach(function (x) {
     var id = x[0], set = x[1];
     $('f-' + id).addEventListener('click', function () {
       var was = !$('m-' + id).hidden; closeMenus();
-      if (!was) { $('m-' + id).hidden = false; $('f-' + id).setAttribute('aria-expanded', 'true'); }
+      if (was) return;
+      var m = $('m-' + id), wall = $('garage').getBoundingClientRect().right - 26;
+      m.hidden = false; $('f-' + id).setAttribute('aria-expanded', 'true');
+      // Slide left when the menu would pass the right wall.
+      m.style.left = Math.min(0, wall - m.parentNode.getBoundingClientRect().left - m.offsetWidth) + 'px';
     });
     $('m-' + id).addEventListener('change', function (e) {
       var k = e.target.value;
@@ -761,18 +836,20 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
       hush();
       // Picking a tag that "Not shipped" hides switches to Everything, so the pick is never empty by surprise.
       if (e.target.checked && (id === 'pay' ? k === 'PASSED' || k === 'JOYJOY' : k === 'SHIPPED')) view = 'all';
-      drawCustomer();
+      savePlace(); drawCustomer();
     });
   });
   document.addEventListener('pointerdown', function (e) { if (!e.target.closest('.drop')) closeMenus(); });
+  // Tabbing out closes the menu, so it never covers the row that has focus.
+  document.addEventListener('focusin', function (e) { if (!e.target.closest('.drop')) closeMenus(); });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     var b = document.querySelector('.drop>button[aria-expanded="true"]');
     if (b) { closeMenus(); b.focus(); }
   });
-  $('f-clear').addEventListener('click', function () { fPay.clear(); fShip.clear(); drawCustomer(); });
-  $('v-open').addEventListener('click', function () { view = 'open'; drawCustomer(); });
-  $('v-all').addEventListener('click', function () { view = 'all'; drawCustomer(); });
+  $('f-clear').addEventListener('click', function () { fPay.clear(); fShip.clear(); savePlace(); drawCustomer(); $('f-pay').focus(); });
+  $('v-open').addEventListener('click', function () { view = 'open'; savePlace(); drawCustomer(); });
+  $('v-all').addEventListener('click', function () { view = 'all'; savePlace(); drawCustomer(); });
 
   /* ---------- Selecting ---------- */
   $('rows').addEventListener('click', function (e) {
@@ -803,7 +880,7 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
     $('copy-items').disabled = !n;
     if (said) return;
     var pc = picked().reduce(function (s, r) { return s + r.qty; }, 0), sum = picked().reduce(function (s, r) { return s + r.total; }, 0);
-    $('picked').innerHTML = n ? '<b>' + plural(n, 'item') + ' selected</b><span>Total qty ' + pc + ', ' + peso(sum) + '</span>' : '<b>Tap items to select them</b><span>Shift + click picks a range</span>';
+    $('picked').innerHTML = n ? '<b>' + plural(n, 'item') + ' selected</b><span>Total qty ' + pc + ', ' + peso(sum) + '</span>' : '<b>Tap items to select them</b><span class="mouse">Shift&nbsp;+&nbsp;click picks a range</span>';
   }
   function hush() { clearTimeout(said); said = 0; }
   function say(msg, sub) {
@@ -845,37 +922,46 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
   });
 
   /* ================= Connect form ================= */
+  function fieldError(id, msg) {
+    $('err-' + id).textContent = msg;
+    if (msg) { $('set-' + id).setAttribute('aria-invalid', 'true'); $('set-' + id).focus(); } else $('set-' + id).removeAttribute('aria-invalid');
+  }
+  ['url', 'key'].forEach(function (id) { $('set-' + id).addEventListener('input', function () { fieldError(id, ''); }); });
   function showSetup(on) {
     $('setup').hidden = !on; $('garage').hidden = on;
     app.classList.toggle('needs-setup', on);
     $('set-cancel').hidden = !ready();
-    if (on) { $('set-url').value = conf.url; $('set-key').value = conf.key; $('set-err').textContent = ''; }
+    if (on) { $('set-url').value = conf.url; $('set-key').value = conf.key; fieldError('url', ''); fieldError('key', ''); }
   }
   $('sync-set').addEventListener('click', function () { showSetup(true); $('set-url').focus(); });
-  $('set-cancel').addEventListener('click', function () { showSetup(false); });
+  $('set-cancel').addEventListener('click', function () { showSetup(false); $('sync-set').focus(); });
   $('setup').addEventListener('submit', function (e) {
     e.preventDefault();
     var url = $('set-url').value.trim(), key = $('set-key').value.trim();
-    if (!URL_RE.test(url)) { $('set-err').textContent = 'The URL should start with https://script.google.com and end in /exec.'; $('set-url').focus(); return; }
-    if (!key) { $('set-err').textContent = 'Type the key too.'; $('set-key').focus(); return; }
+    if (!URL_RE.test(url)) { fieldError('url', 'The URL should start with https://script.google.com and end in /exec.'); return; }
+    if (!key) { fieldError('key', 'Type the key too.'); return; }
     connect({ url: url, key: key });
     try { localStorage.setItem(SYNC_STORE, JSON.stringify(conf)); } catch (err) {}
+    $('sync-set').focus();
   });
   function connect(c) {
     conf = c; epoch++; busy = false; fails = 0; failMsg = ''; lastOk = 0; loaded = false;
-    hashes = []; blocks = []; people = new Map(); sorted = []; open = null; app.classList.remove('has-customer');
+    hashes = []; blocks = []; people = new Map(); sorted = []; setPlace(null); savePlace();
     showSetup(false); drawCustomer(); drawPeople(); start();
   }
   window.addEventListener('storage', function (e) {
-    if (e.key === 'hwSlip.theme') { if (e.newValue) document.documentElement.setAttribute('data-theme', e.newValue); else document.documentElement.removeAttribute('data-theme'); }
+    if (e.key === 'hwSlip.theme') { paintTheme(e.newValue); }
     if (e.key === SYNC_STORE) { var c = loadConf(); if (c.url && (c.url !== conf.url || c.key !== conf.key)) connect(c); }
   });
 
   function start() {
     if (!ready()) { showSetup(true); showSync(); return; }
-    blankSay('Loading the sheet', 'The first load takes a few seconds. After that it stays live.');
+    blankSay('Loading the sheet…', 'The first load takes a few seconds. After that it stays live.');
     sync();
   }
+  var last = history.state;
+  if (!last || !last.hwc) { try { last = JSON.parse(sessionStorage.getItem(PLACE) || 'null'); if (last) last.fromList = false; } catch (e) { last = null; } }
+  setPlace(last); savePlace(); drawCustomer();
   start();
 })();
 </script>
