@@ -186,8 +186,8 @@ input[type=checkbox]:indeterminate::after{opacity:1;height:0;margin:0;transform:
 input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
 
 /* Table: head and rows share one grid */
-.cols{display:grid;grid-template-columns:20px minmax(0,1fr) 40px 88px 104px 104px;column-gap:14px;align-items:start}
-.thead{overflow:hidden auto;scrollbar-width:thin;scrollbar-gutter:stable;display:flex;flex:none;align-items:center;padding:0 8px 0 20px;border-block:1px solid var(--rule);font-size:13px;color:var(--ink-3)}
+.cols{display:grid;grid-template-columns:20px minmax(0,1fr) 38px 90px 106px 132px;column-gap:14px;align-items:start}
+.thead{overflow:hidden auto;scrollbar-width:thin;scrollbar-gutter:stable;display:flex;flex:none;align-items:center;padding:0 8px 0 20px;border-block:1px solid var(--rule);font-size:14px;color:var(--ink-2)}
 .thead .cols{flex:1;align-items:center}
 .thead .gap{width:36px}
 .pick-all{position:relative;grid-column:1/3;display:flex;align-items:center;gap:14px;min-height:40px;cursor:pointer;touch-action:manipulation}
@@ -198,17 +198,19 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
 .row-top{display:flex;align-items:flex-start;padding:0 8px 0 0}
 .row label{flex:1;min-width:0;padding:13px 0 13px 20px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .row.off label{cursor:default}
-.row label>input{margin-top:1px}
+.row label.cols{align-items:baseline}      /* big numbers, tags and the item name sit on one line */
+.row label>input{align-self:start;margin-top:4px}
 @media (hover:hover){.row:not(.sel):not(.off) .row-top:hover{background:color-mix(in srgb,var(--sunk) 55%,transparent)}}
 .row.sel{background:var(--mark)}
 .item{font-weight:600;line-height:1.35;overflow-wrap:anywhere}
 .meta{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:3px;font-size:13px;color:var(--ink-3)}
 .note{margin-top:5px;font-size:13px;color:var(--ink-2);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.row .qty{font-weight:700}
+.row .qty{font-size:20px;line-height:24px;font-weight:700;white-space:nowrap}
+.row .c-total{font-size:17px;line-height:24px;font-weight:600}
 .mod{margin-top:5px}
-.each{display:block;margin-top:3px;font-size:13px;font-weight:400;color:var(--ink-3)}
+.each{display:block;font-size:14px;line-height:20px;font-weight:400;color:var(--ink-2)}
 .tag{
-  display:inline-block;max-width:100%;padding:2px 9px;border-radius:11px;font-size:12.5px;font-weight:600;line-height:18px;
+  display:inline-block;max-width:100%;padding:3px 10px;border-radius:13px;font-size:14px;font-weight:600;line-height:20px;
   background:var(--sunk);color:var(--ink-2);overflow-wrap:anywhere;
 }
 .tag.none{padding-inline:0;background:none;font-weight:400;color:var(--ink-3)}
@@ -223,7 +225,7 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
 .t-slate{background:#C6DBE1;color:#215A6C}
 .t-peach{background:#FFC8AA;color:#753800}
 /* Notes from this page, not tags from the sheet */
-.tag.flag{padding-block:1px;border:1px dashed var(--ink-3);background:none;color:var(--ink-2)}
+.tag.flag{padding-block:0;font-size:13px;border:1px dashed var(--ink-3);background:none;color:var(--ink-2)}
 .row .ico{margin-top:5px}
 .row .ico svg{transition:transform .18s var(--ease)}
 .row .ico[aria-expanded="true"] svg{transform:rotate(180deg)}
@@ -282,14 +284,15 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
 .setup .btn.line{color:var(--ink-2);box-shadow:none}
 
 /* Width of the right side, not the window: the workspace rail takes space too */
-@container stage (max-width:690px){
+@container stage (max-width:712px){
   .thead .cols>:nth-child(n+2){display:none}
   .thead .cols{grid-template-columns:20px 1fr}
-  .row .cols{grid-template-columns:20px 34px minmax(0,1fr) auto;column-gap:12px}
+  .row .cols{grid-template-columns:20px minmax(50px,max-content) minmax(0,1fr) auto;column-gap:12px}
+  .row label>input{margin-top:1px}
   .row .cols>.c-item{grid-column:2/4;grid-row:1}
   .row .cols>.c-total{grid-column:4;grid-row:1}
   .row .cols>.c-qty{grid-column:2;grid-row:2;text-align:left;margin-top:8px}
-  .row .cols>.c-qty::after{content:" pc"}
+  .row .cols>.c-qty::after{content:" pc";font-size:15px;font-weight:500;color:var(--ink-2)}
   .row .cols>.c-pay{grid-column:3;grid-row:2;margin-top:8px}
   .row .cols>.c-ship{grid-column:4;grid-row:2;margin-top:8px;text-align:right}
   .more-info{padding-left:20px}
