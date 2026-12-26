@@ -687,28 +687,42 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
   });
 
   /* ================= Right side: one customer ================= */
-  var open = null, view = 'open', fPay = new Set(), fShip = new Set(), sel = new Set(), more = new Set(), lastTick = null, shown = [];
+  var open = null, view = 'open', want = 'open', fPay = new Set(), fShip = new Set(), sel = new Set(), more = new Set(), lastTick = null, shown = [];
 
   // The place (customer, view, filters) lives in the browser history and in this tab's storage, so Back
   // and reload work. Not in the URL: a copied link would carry the customer's name.
+  // Filters belong to the page, not to one customer: switching names or going Back never changes them.
+  // `want` is the view last tapped. `view` is what shows now, since some customers need Everything (see fitView).
   var PLACE = 'hwCustomers.place';
   function savePlace(push) {
-    var s = { hwc: 1, open: open, view: view, pay: Array.from(fPay), ship: Array.from(fShip) };
+    var s = { hwc: 1, open: open, view: view, want: want, pay: Array.from(fPay), ship: Array.from(fShip) };
     s.fromList = push ? !(history.state && history.state.open) : !!(open && history.state && history.state.fromList);
     try { history[push ? 'pushState' : 'replaceState'](s, ''); } catch (e) {}
     try { sessionStorage.setItem(PLACE, JSON.stringify(s)); } catch (e) {}
   }
   function setPlace(s) {
     s = s && s.hwc ? s : {};
-    if ((s.open || null) !== open) { hush(); sel.clear(); more.clear(); lastTick = null; }
-    open = s.open || null; view = s.view === 'all' ? 'all' : 'open';
+    setOpen(s.open || null);
+    view = s.view === 'all' ? 'all' : 'open'; want = s.want === 'all' ? 'all' : 'open';
     fPay.clear(); (s.pay || []).forEach(function (k) { fPay.add(k); });
     fShip.clear(); (s.ship || []).forEach(function (k) { fShip.add(k); });
+  }
+  function setOpen(key) {
+    if (key !== open) { hush(); sel.clear(); more.clear(); lastTick = null; $('rows').scrollTop = 0; }
+    open = key;
     app.classList.toggle('has-customer', !!open);
+  }
+  // Tags that "Not shipped" always hides.
+  function hiddenTag(id, k) { return id === 'pay' ? k === 'PASSED' || k === 'JOYJOY' : k === 'SHIPPED'; }
+  // Show Everything when "Not shipped" would be an empty page: nothing left to ship, or a filter it hides.
+  function fitView() {
+    var p = people.get(open);
+    var all = want === 'all' || (p && !p.open) || Array.from(fPay).some(function (k) { return hiddenTag('pay', k); }) || fShip.has('SHIPPED');
+    view = all ? 'all' : 'open';
   }
   window.addEventListener('popstate', function (e) {
     var was = open;
-    setPlace(e.state); savePlace(); closeMenus(); drawPeople(); drawCustomer();
+    setOpen(e.state && e.state.hwc && e.state.open || null); fitView(); savePlace(); closeMenus(); drawPeople(); drawCustomer();
     if (was !== open) landFocus(was);
   });
   // On the phone the list and the customer replace each other, so focus moves to the part that is now showing.
@@ -722,17 +736,14 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
   function goList() {
     if (history.state && history.state.fromList) { history.back(); return; }
     var was = open;
-    setPlace(null); savePlace(); drawPeople(); drawCustomer(); landFocus(was);
+    setOpen(null); savePlace(); drawPeople(); drawCustomer(); landFocus(was);
   }
 
   function blankSay(h, p) { $('blank-h').textContent = h; $('blank-p').textContent = p; }
   function openCustomer(key) {
     var moved = key !== open;
-    if (moved) { hush(); sel.clear(); more.clear(); fPay.clear(); fShip.clear(); view = 'open'; lastTick = null; $('rows').scrollTop = 0; }
-    open = key;
-    var p = people.get(key);
-    if (p && !p.open) view = 'all';        // nothing left to ship: show the history, not an empty page
-    app.classList.add('has-customer');
+    setOpen(key);
+    if (moved) fitView();
     savePlace(moved);
     closeMenus(); drawPeople(); drawCustomer(); landFocus();
   }
@@ -860,7 +871,7 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
       if (e.target.checked) set.add(k); else set.delete(k);
       hush();
       // Picking a tag that "Not shipped" hides switches to Everything, so the pick is never empty by surprise.
-      if (e.target.checked && (id === 'pay' ? k === 'PASSED' || k === 'JOYJOY' : k === 'SHIPPED')) view = 'all';
+      if (e.target.checked && hiddenTag(id, k)) view = 'all';
       savePlace(); drawCustomer();
     });
   });
@@ -873,8 +884,8 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
     if (b) { closeMenus(); b.focus(); }
   });
   $('f-clear').addEventListener('click', function () { fPay.clear(); fShip.clear(); savePlace(); drawCustomer(); $('f-pay').focus(); });
-  $('v-open').addEventListener('click', function () { view = 'open'; savePlace(); drawCustomer(); });
-  $('v-all').addEventListener('click', function () { view = 'all'; savePlace(); drawCustomer(); });
+  $('v-open').addEventListener('click', function () { view = want = 'open'; savePlace(); drawCustomer(); });
+  $('v-all').addEventListener('click', function () { view = want = 'all'; savePlace(); drawCustomer(); });
 
   /* ---------- Selecting ---------- */
   $('rows').addEventListener('click', function (e) {
