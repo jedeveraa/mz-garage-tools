@@ -145,6 +145,7 @@ ul{list-style:none}
 .who-text{flex:1;min-width:0}
 .who h2{font-family:var(--cond);font-weight:700;font-size:34px;line-height:1.05;overflow-wrap:anywhere;text-wrap:balance}
 .who p{margin-top:6px;color:var(--ink-2)}
+.who .also{margin-top:3px;font-size:13px;color:var(--ink-3);overflow-wrap:anywhere}
 .who p strong{font-weight:600;color:var(--ink)}
 
 .filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 20px 14px}
@@ -387,7 +388,7 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
         <div id="cust" hidden style="display:contents">
           <header class="who">
             <button class="ico back" id="back" type="button" aria-label="Back to customers"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
-            <div class="who-text"><h2 id="c-name" tabindex="-1" translate="no"></h2><p id="c-sum"></p></div>
+            <div class="who-text"><h2 id="c-name" tabindex="-1" translate="no"></h2><p id="c-sum"></p><p id="c-also" class="also" translate="no" hidden></p></div>
           </header>
           <div class="filters">
             <div class="seg" role="group" aria-label="Items to show">
@@ -479,15 +480,114 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
     'PASSED': 'red', 'JOYJOY': 'red', 'DELETED MINE': 'pink',
     'SHIPPED': 'green', 'TO SHIP': 'peach', 'TO BE PRINTED': 'slate', 'HOLD': 'gray'
   };
+  /* ================= One customer, many spellings =================
+     Names are typed by hand, often with the ordered quantity at the end ("Name 1", "Name- 2pcs", "Name 1 set").
+     Display only: the sheet keeps what was typed. A wrong merge mixes two people's orders, so a typo counts
+     only when the rest of the name backs it up. When unsure, the names stay apart. */
+  var PARTICLE = { de: 1, del: 1, dela: 1, delos: 1, la: 1, los: 1, san: 1, santa: 1, sta: 1, st: 1, jr: 1, sr: 1, ii: 1, iii: 1, iv: 1 };
+
+  // The name without the quantity. `has` = every name in the sheet.
+  function cleanName(name, has) {
+    var m = /^(.*?[^\s\d\-+(#])[\s\-+(]+\d+[a-z]*(.*)$/i.exec(name), out = name;
+    if (m) {
+      var bare = oneLine(m[1] + ' ' + m[2]);                    // "Name 1 (Nickname)" when "Name (Nickname)" is in the sheet
+      if (m[2].trim() && has.has(fold(bare))) out = bare;
+      else if (!/^\s*\/\s*[a-z]/i.test(m[2])) out = m[1];       // "Name 1/ Other Name" is two people, leave it
+    } else if (/\s/.test(name)) out = name.replace(/(\s\S*[a-z]{2})\d+(pcs?|sets?|box)?(\s.*)?$/i, '$1');   // "Some Name1"
+    return out.replace(/[\s\-·,.]+$/, function (x) { return x === '.' ? x : ''; }) || name;
+  }
+  function nameWords(s) {
+    return fold(s).replace(/ø/g, 'o').replace(/['’`.]/g, '').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+  }
+  function edits(a, b) {          // letters added, dropped, changed or swapped
+    var d = [], i, j;
+    for (i = 0; i <= a.length; i++) { d[i] = [i]; }
+    for (j = 1; j <= b.length; j++) d[0][j] = j;
+    for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[a.length][b.length];
+  }
+  // a and b are the only words that differ. `rest` = the full words both names share, `rare` = no other customer uses them.
+  function typo(a, b, rest, rare, isLast) {
+    var n = Math.min(a.length, b.length);
+    if (!rest || n < 3 || Math.abs(a.length - b.length) > 2 || /\p{N}/u.test(a + b)) return false;
+    var e = edits(a, b), sure = rest > 1 || rare;
+    if (e === 2) return n >= 7 && sure;
+    if (e !== 1) return false;
+    if (sure) return true;
+    // Common first name or surname: long words only. A first name that differs at its end can be
+    // another person ("Daniel" / "Daniela", "Christian" / "Christina").
+    return n >= 6 && (isLast || a.slice(-2) === b.slice(-2));
+  }
+
+  // names: folded name -> { name, rows }. Returns folded name -> { key, name, keys, also }.
+  function groupNames(names) {
+    var forms = new Map(), up = {}, used = {}, out = new Map();
+    names.forEach(function (x, raw) {
+      var clean = cleanName(x.name, names), k = nameWords(clean) || raw, f = forms.get(k);
+      if (!f) { f = { key: k, words: k.split(' '), rows: 0, names: {}, raws: [] }; forms.set(k, f); up[k] = k; }
+      f.rows += x.rows; f.raws.push(raw); f.names[clean] = (f.names[clean] || 0) + x.rows;
+    });
+    forms.forEach(function (f) { new Set(f.words).forEach(function (w) { used[w] = (used[w] || 0) + 1; }); });
+    function top(k) { while (up[k] !== k) k = up[k] = up[up[k]]; return k; }
+    function join(a, b) { up[top(a)] = top(b); }
+    function bucket(map, id, f) { var l = map.get(id); if (l) l.push(f); else map.set(id, [f]); }
+
+    var same = new Map(), gaps = new Map();
+    forms.forEach(function (f) {
+      bucket(same, 'x' + f.words.join(''), f);                    // "Delacruz" / "Dela Cruz"
+      bucket(same, 'o' + f.words.slice().sort().join(' '), f);    // "Cruz Juan" / "Juan Cruz"
+      if (f.words.length > 1) f.words.forEach(function (w, i) {   // names that differ in one word only
+        bucket(gaps, i + '|' + f.words.map(function (x, j) { return j === i ? '' : x; }).join(' '), f);
+      });
+    });
+    same.forEach(function (l) { for (var i = 1; i < l.length; i++) join(l[i].key, l[0].key); });
+    gaps.forEach(function (l, id) {
+      if (l.length < 2) return;
+      var at = parseInt(id, 10);
+      var rest = l[0].words.filter(function (w, j) { return j !== at && w.length > 1 && !PARTICLE[w]; });
+      for (var i = 0; i < l.length; i++) for (var j = i + 1; j < l.length; j++) {
+        var a = l[i].words[at], b = l[j].words[at];
+        var rare = rest.some(function (w) { return w.length > 2 && used[w] <= l.length; });
+        if (typo(a, b, rest.length, rare, at === l[i].words.length - 1)) join(l[i].key, l[j].key);
+      }
+    });
+
+    var groups = new Map();
+    forms.forEach(function (f) { bucket(groups, top(f.key), f); });
+    function known(f) { return f.words.reduce(function (s, w) { return s + used[w]; }, 0); }
+    groups.forEach(function (l) {
+      // The spelling with the most rows is the name. On a tie, the one with the more familiar words.
+      l.sort(function (a, b) { return b.rows - a.rows || known(b) - known(a) || (a.key < b.key ? -1 : 1); });
+      var best = l.map(function (f) { return Object.keys(f.names).sort(function (a, b) { return f.names[b] - f.names[a]; })[0]; });
+      var g = { key: l[0].key, name: best[0], keys: [], also: best.slice(1) };
+      l.forEach(function (f) { g.keys.push(f.key); f.raws.forEach(function (r) { g.keys.push(r); out.set(r, g); }); });
+      g.keys = Array.from(new Set(g.keys));
+    });
+    return out;
+  }
+
   /* ================= Data from the sheet ================= */
   var head = [], hashes = [], blocks = [], first = 2, size = 500;
-  var people = new Map();     // folded name -> { key, name, recs, open, last }
+  var people = new Map();     // key -> { key, name, keys, also, recs, open, last }. keys = every spelling, folded
+  var alias = new Map();      // any spelling, folded -> key
   var sorted = [];            // newest order first
   var loaded = false;
 
   function build() {
-    people = new Map();
-    var seen = {};
+    people = new Map(); alias = new Map();
+    var seen = {}, names = new Map();
+    blocks.forEach(function (rows) {
+      rows.forEach(function (r) {
+        var name = oneLine(r[at.name] == null ? '' : r[at.name]), k = fold(name), x = names.get(k);
+        if (!name) return;
+        if (x) { x.rows++; x.name = name; } else names.set(k, { name: name, rows: 1 });
+      });
+    });
+    var groups = groupNames(names);
+    groups.forEach(function (g) { g.keys.forEach(function (k) { if (!alias.has(k)) alias.set(k, g.key); }); });
     blocks.forEach(function (rows, b) {
       rows.forEach(function (r, i) {
         var get = function (k) { return String(r[at[k]] == null ? '' : r[at[k]]).trim(); };
@@ -502,9 +602,8 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
         rec.total = money(get('total'));
         rec.open = rec.ship !== 'SHIPPED' && rec.pay !== 'PASSED' && rec.pay !== 'JOYJOY';
         rec.sig = r.join('\u0001');
-        var p = people.get(key);
-        if (!p) { p = { key: key, name: name, recs: [], open: 0, last: 0 }; people.set(key, p); }
-        p.name = name;
+        var g = groups.get(key), p = people.get(g.key);
+        if (!p) { p = { key: g.key, name: g.name, keys: g.keys, also: g.also, recs: [], open: 0, last: 0 }; people.set(g.key, p); }
         p.recs.push(rec); p.last = rec.row;
         if (rec.open) p.open++;
       });
@@ -567,6 +666,7 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
     if (cur) { before = {}; cur.recs.forEach(function (r) { before[r.id] = r.sig; }); }
     mapCols(head);
     build();
+    if (open) open = alias.get(open) || open;    // the main spelling can change when rows are added
     if (!loaded) { loaded = true; blankSay('Open a customer', 'Search a name on the left to see their items.'); }
     drawPeople();
     if (open) refreshCustomer(before);
@@ -626,8 +726,9 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
     $('q-clear').hidden = !$('q').value;
     var full = sorted, close = [];
     if (words.length) {
-      full = sorted.filter(function (p) { return words.every(function (w) { return p.key.indexOf(w) > -1; }); });
-      full.sort(function (a, b) { return (b.key.indexOf(q) === 0) - (a.key.indexOf(q) === 0) || b.last - a.last; });
+      full = sorted.filter(function (p) { return p.keys.some(function (k) { return words.every(function (w) { return k.indexOf(w) > -1; }); }); });
+      var starts = function (p) { return p.keys.some(function (k) { return k.indexOf(q) === 0; }); };
+      full.sort(function (a, b) { return starts(b) - starts(a) || b.last - a.last; });
       if (full.length < 12) close = sorted.filter(function (p) {
         if (full.indexOf(p) > -1) return false;
         var pw = p.key.split(' ');
@@ -708,6 +809,7 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
     fShip.clear(); (s.ship || []).forEach(function (k) { fShip.add(k); });
   }
   function setOpen(key) {
+    key = alias.get(key) || key;
     if (key !== open) { hush(); sel.clear(); more.clear(); lastTick = null; $('rows').scrollTop = 0; }
     open = key;
     app.classList.toggle('has-customer', !!open);
@@ -778,6 +880,9 @@ input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
     sel.forEach(function (id) { if (!ids.has(id)) sel.delete(id); });
 
     $('c-name').textContent = p.name;
+    // So a wrong merge is easy to see. Each row's details show the name as typed in the sheet.
+    $('c-also').textContent = p.also.length ? 'Also typed as ' + p.also.join(', ') : '';
+    $('c-also').hidden = !p.also.length;
     var unpaid = p.recs.filter(function (r) { return r.open && (r.pay === '' || r.pay === 'INVOICED') && !/reject/i.test(r.get('joy')); })
       .reduce(function (s, r) { return s + r.total; }, 0);
     $('c-sum').innerHTML = (p.open ? '<strong>' + plural(p.open, 'item') + ' not shipped.</strong> ' : 'Nothing left to ship. ') +
